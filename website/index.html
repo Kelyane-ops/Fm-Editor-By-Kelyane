@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Squadeditor — FM27 için Hızlı ve Ücretsiz Gerçek Zamanlı Editör ve Scout</title>
+  <meta name="description" content="Football Manager 27 için ücretsiz, hızlı ve açık kaynaklı gerçek zamanlı editör ve scout aracı. 12 dil, 4 canlı tema, gerçek regen ve 5 yıldızlı personel arama." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Squadeditor — Free Real-Time Editor &amp; Scout for FM27" />
+  <meta property="og:description" content="Edit players, staff, clubs and finances live while FM27 runs. 12 authentic FM languages, true regen &amp; 5-star coach finder, safe Ctrl+Z undo." />
+  <meta property="og:image" content="https://squadeditor.pages.dev/assets/shot_player_overview_en.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@basitbioyun" />
+  <meta name="twitter:title" content="Squadeditor — Free Real-Time Editor &amp; Scout for FM27" />
+  <meta name="twitter:description" content="Free, open-source real-time editor and scout for Football Manager 27 on Windows. 12 languages, 4 live themes, safe undo." />
+  <meta name="twitter:image" content="https://squadeditor.pages.dev/assets/shot_player_overview_en.png" />
+  <link rel="icon" href="./assets/app.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Light Theme */
+    :root, [data-theme="light"] {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-soft: #efeee9;
+      --line: #e4e2da;
+      --line-strong: #d1cec3;
+      --ink: #14161a;
+      --ink-2: #4b515e;
+      --ink-3: #787f8e;
+      --accent: #15803d;
+      --btn-bg: #14161a;
+      --btn-fg: #ffffff;
+      --btn-hover: #2a2e37;
+      --shadow: 0 20px 50px rgba(17, 20, 26, 0.08), 0 2px 8px rgba(17, 20, 26, 0.04);
+      --sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Dark Theme */
+    [data-theme="dark"] {
+      --bg: #0e1014;
+      --surface: #151820;
+      --surface-soft: #1b202b;
+      --line: #232834;
+      --line-strong: #32394a;
+      --ink: #f3f5f8;
+      --ink-2: #a3abbc;
+      --ink-3: #6c7487;
+      --accent: #22c55e;
+      --btn-bg: #f3f5f8;
+      --btn-fg: #0e1014;
+      --btn-hover: #dce1ea;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-x: clip;
+      transition: background 0.25s var(--ease), color 0.25s var(--ease);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    svg.ic {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+    .bar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16.5px;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    nav a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      transition: color 0.15s;
+    }
+    nav a:hover { color: var(--ink); }
+    .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .lang-dd {
+      position: relative;
+    }
+    .lang-trigger {
+      height: 34px;
+      padding: 0 10px 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .lang-trigger:hover, .lang-dd.open .lang-trigger {
+      border-color: var(--line-strong);
+      background: var(--surface-soft);
+    }
+    .lang-trigger img.dd-flag {
+      width: 18px;
+      height: 13.5px;
+      border-radius: 2.5px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: block;
+    }
+    .lang-trigger svg.dd-chev {
+      width: 13px;
+      height: 13px;
+      color: var(--ink-3);
+      transition: transform 0.18s var(--ease);
+    }
+    .lang-dd.open .lang-trigger svg.dd-chev {
+      transform: rotate(180deg);
+      color: var(--ink);
+    }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 316px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top right;
+      transition: opacity 0.16s var(--ease), transform 0.16s var(--ease), visibility 0.16s;
+      z-index: 60;
+    }
+    .lang-dd.open .lang-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    .lang-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .lang-opt:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .lang-opt.active {
+      background: color-mix(in srgb, var(--accent) 11%, transparent);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .lang-opt img {
+      width: 18px;
+      height: 13.5px;
+      border-radius: 2.5px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+    .lang-opt .lang-chk {
+      margin-left: auto;
+      width: 14px;
+      height: 14px;
+      color: var(--accent);
+      opacity: 0;
+    }
+    .lang-opt.active .lang-chk { opacity: 1; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.12s var(--ease);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+    }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+    .btn-lg { padding: 13px 24px; font-size: 15px; border-radius: 10px; }
+    .btn-os {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      text-align: left;
+      min-width: 232px;
+      line-height: 1.2;
+    }
+    .btn-os svg.os-ic {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .btn-os .os-txt {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .btn-os .os-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .btn-os .os-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      opacity: 0.72;
+    }
+    .dl-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 60px;
+    }
+    .hero-top {
+      max-width: 780px;
+      margin: 0 auto 44px;
+      text-align: center;
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: var(--sans);
+      font-weight: 800;
+      font-size: clamp(36px, 5vw, 56px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+    .hero-lead {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      max-width: 620px;
+      margin: 0 auto 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .hero-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .hero-trust {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    .hero-trust a {
+      color: var(--ink-2);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .hero-trust a:hover { color: var(--ink); }
+
+    /* Auto-advancing Screen Showcase + Click-to-Zoom Lightbox */
+    .showcase {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .showcase-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .showcase-bar::-webkit-scrollbar { display: none; }
+    .slide-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      flex-wrap: nowrap;
+    }
+    .slide-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .slide-tab:hover { color: var(--ink); }
+    .slide-tab.active {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .stage {
+      position: relative;
+      background: var(--surface-soft);
+      aspect-ratio: 16 / 9.2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .stage img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+      transition: opacity 0.28s var(--ease), transform 0.32s var(--ease);
+    }
+    .stage img.fading {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+    .progress-track {
+      height: 3px;
+      background: var(--line);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+    .showcase-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .slide-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .slide-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .slide-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zoom-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .zoom-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .zoom-btn svg.ic { width: 15px; height: 15px; }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 10, 14, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+      border-top: 1px solid var(--line);
+    }
+    .sec-header {
+      max-width: 640px;
+      margin-bottom: 40px;
+    }
+    .sec-header h2 {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: clamp(26px, 3.4vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .sec-header p {
+      color: var(--ink-2);
+      font-size: 15.5px;
+    }
+
+    /* 4-Group Feature Architecture */
+    .feat-groups {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .feat-group {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px 28px;
+    }
+    .feat-group-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .feat-group-head svg.ic { color: var(--accent); width: 20px; height: 20px; }
+    .feat-group-head h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .feat-list {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+    .feat-list li {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .feat-list li svg.ic {
+      width: 15px;
+      height: 15px;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+    .feat-list strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 2px;
+      color: var(--ink);
+    }
+    .feat-list span {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+
+    /* 4-Step Quick Start (Casual-Friendly) */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .step-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .step-card p {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+    .os-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+    .os-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .os-tab svg { width: 15px; height: 15px; fill: currentColor; }
+    .os-tab:hover { color: var(--ink); }
+    .os-tab.active {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .steps-panel { display: none; }
+    .steps-panel.active { display: block; }
+    .mac-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .mac-copy {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    .mac-copy:hover { border-color: var(--accent); color: var(--accent); }
+    .mac-path {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .mac-note {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+
+    /* 12 Languages with Official 4:3 SVG Flags */
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .lang-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      transition: border-color 0.15s;
+    }
+    .lang-card:hover { border-color: var(--line-strong); }
+    .flag {
+      width: 28px;
+      height: 21px;
+      border-radius: 3px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+      display: block;
+    }
+    .lang-card strong {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* About + FAQ Split */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .about-card h3 {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .about-card p {
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .about-sign {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .about-sign strong { color: var(--ink); font-weight: 600; }
+
+    /* Redesigned FAQ Grid Cards */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .faq-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.18s var(--ease);
+    }
+    .faq-card:hover {
+      border-color: var(--line-strong);
+    }
+    .faq-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .faq-ic {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--accent) 11%, transparent);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .faq-ic svg.ic { width: 17px; height: 17px; }
+    .faq-card h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      padding-top: 4px;
+    }
+    .faq-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .faq-bullets li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--ink-2);
+    }
+    .faq-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .faq-tools {
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .faq-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      font-size: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      max-width: 100%;
+    }
+    .faq-chip code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .faq-copy-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s;
+    }
+    .faq-copy-btn:hover { background: var(--line); }
+    .faq-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.12s;
+    }
+    .faq-link-pill:hover { background: var(--surface-soft); }
+    .faq-link-pill svg.ic { width: 13px; height: 13px; color: var(--accent); }
+    .lang-card { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .lang-card:hover { border-color: var(--line-strong); background: var(--surface-soft); }
+    .lang-card.active { border-color: var(--accent); }
+
+    /* Floating Feedback Button & Modal */
+    .fb-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s var(--ease), border-color 0.15s, background 0.15s;
+    }
+    .fb-fab:hover { transform: translateY(-2px); background: var(--surface-soft); }
+    .fb-fab svg.ic { width: 16px; height: 16px; color: var(--accent); }
+    .fb-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(10, 12, 16, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .fb-overlay.open { display: flex; }
+    .fb-dialog {
+      width: 100%;
+      max-width: 470px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .fb-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .fb-head h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+    .fb-head p { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+    .fb-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fb-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .fb-pill.active {
+      background: color-mix(in srgb, var(--accent) 13%, transparent);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .fb-field {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .fb-field:focus { border-color: var(--accent); }
+    textarea.fb-field { min-height: 112px; resize: vertical; line-height: 1.5; }
+    .fb-hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+    .fb-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fb-status { font-size: 12.5px; font-weight: 500; min-height: 18px; }
+    .fb-status.ok { color: var(--accent); }
+    .fb-status.err { color: #dc2626; }
+    .about-btns { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Final Download Band */
+    .dl-band {
+      padding: 64px 0;
+      border-top: 1px solid var(--line);
+    }
+    .dl-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 40px 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .dl-box h2 {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: clamp(26px, 3.4vw, 34px);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .dl-box p {
+      color: var(--ink-2);
+      font-size: 14.5px;
+    }
+    .dl-meta {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 52px;
+    }
+    .foot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      transition: all 0.15s;
+    }
+    .social-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .social-btn svg.ic { width: 15px; height: 15px; }
+    .legal {
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.6;
+      max-width: 78ch;
+    }
+
+    @media (max-width: 920px) {
+      .feat-groups, .split-2, .faq-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .lang-grid { grid-template-columns: repeat(2, 1fr); }
+      nav { display: none; }
+      .showcase-bar { justify-content: flex-start; -webkit-overflow-scrolling: touch; }
+      .dl-box { padding: 28px 24px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .bar { height: 56px; gap: 10px; }
+      .brand { font-size: 15.5px; gap: 8px; }
+      .brand img { width: 25px; height: 25px; }
+      .bar-right { gap: 6px; }
+      .icon-btn { width: 32px; height: 32px; }
+      .lang-trigger { height: 32px; padding: 0 8px; font-size: 12px; gap: 5px; }
+      .lang-menu { width: min(296px, calc(100vw - 24px)); right: -42px; }
+      #navDl { padding: 6px 11px; font-size: 12.5px; gap: 5px; }
+      #navDl svg.ic { width: 14px; height: 14px; }
+
+      .hero { padding: 36px 0 40px; }
+      .hero-top { margin-bottom: 28px; }
+      .hero-kicker { font-size: 12.5px; margin-bottom: 10px; }
+      h1 { font-size: clamp(27px, 7.6vw, 38px); line-height: 1.12; margin-bottom: 14px; }
+      .hero-lead { font-size: 15px; line-height: 1.6; margin-bottom: 22px; }
+      .hero-actions { flex-direction: column; width: 100%; gap: 10px; }
+      .hero-actions .btn { width: 100%; padding: 12px 18px; font-size: 14.5px; }
+      .hero-note { font-size: 12.5px; margin-top: 12px; }
+      .hero-trust { gap: 6px 12px; font-size: 12px; line-height: 1.5; margin-top: 10px; }
+
+      .showcase { border-radius: 12px; }
+      .showcase-bar { padding: 8px 10px; }
+      .slide-tab { font-size: 12px; padding: 6px 10px; }
+      .stage { padding: 8px; aspect-ratio: 16 / 10; }
+      .stage img { border-radius: 6px; }
+      .showcase-foot { padding: 10px 12px; gap: 8px; }
+      .slide-meta { font-size: 12px; flex: 1 1 100%; gap: 8px; }
+      .slide-controls { width: 100%; justify-content: flex-end; }
+      .zoom-btn { margin-right: auto; height: 32px; font-size: 12px; }
+
+      section { padding: 48px 0; }
+      .sec-header { margin-bottom: 26px; }
+      .sec-header p { font-size: 14.5px; }
+      .feat-groups { gap: 16px; }
+      .feat-group { padding: 20px 18px; border-radius: 12px; }
+      .feat-group-head { padding-bottom: 12px; margin-bottom: 14px; }
+      .feat-group-head h3 { font-size: 15.5px; }
+      .feat-list { gap: 12px; }
+      .feat-list strong { font-size: 14px; }
+      .feat-list span { font-size: 13px; }
+
+      .steps-grid { grid-template-columns: 1fr; gap: 12px; }
+      .step-card { padding: 18px; }
+
+      .lang-grid { gap: 9px; }
+      .lang-card { padding: 10px 12px; gap: 9px; }
+      .lang-card strong { font-size: 13.5px; }
+      .flag { width: 24px; height: 18px; }
+
+      .split-2 { gap: 28px; }
+      .about-card { padding: 22px 18px; }
+      .about-card h3 { font-size: 21px; }
+      .faq-card { padding: 18px; }
+      .faq-card h3 { font-size: 14.5px; }
+
+      .dl-band { padding: 42px 0; }
+      .dl-box { padding: 24px 18px; gap: 18px; border-radius: 14px; }
+      .dl-box .btn { width: 100%; }
+
+      footer { padding: 28px 0 40px; }
+      .foot-top { flex-direction: column; align-items: flex-start; gap: 14px; }
+      .social-btn { padding: 7px 11px; font-size: 12.5px; }
+      .lightbox { padding: 10px; }
+    }
+    @media (max-width: 390px) {
+      .brand span { font-size: 14.5px; }
+      .lang-card { padding: 9px 10px; gap: 8px; }
+      .lang-card strong { font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="#" class="brand">
+        <img src="./assets/logo.png" alt="Squadeditor" />
+        <span>Squadeditor</span>
+      </a>
+      <nav>
+        <a href="#features" data-i18n="nav.features">Özellikler</a>
+        <a href="#howto" data-i18n="nav.howto">Nasıl Kullanılır?</a>
+        <a href="#languages" data-i18n="nav.languages">Diller</a>
+        <a href="#about" data-i18n="nav.about">Hakkında</a>
+        <a href="#faq" data-i18n="nav.faq">SSS</a>
+      </nav>
+      <div class="bar-right">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Tema değiştir" title="Açık / Koyu Tema">
+          <svg class="ic" id="themeIcon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <div class="lang-dd" id="langDd">
+          <button type="button" class="lang-trigger" id="langTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+            <img class="dd-flag" id="langFlag" src="./assets/flags/tr.svg" alt="" />
+            <span id="langCode">TR</span>
+            <svg class="ic dd-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu" role="listbox" aria-label="Language"></div>
+        </div>
+        <a id="navDl" href="#download" class="btn btn-primary btn-sm">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="nav.dl">İndir</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Real Live App Screen Showcase -->
+    <div class="hero">
+      <div class="wrap">
+        <div class="hero-top">
+          <h1 data-i18n="hero.title">FM27 için hızlı ve ücretsiz gerçek zamanlı editör ve scout.</h1>
+          <p class="hero-lead" data-i18n="hero.lead">
+            Oyun açıkken oyuncuları, personelleri, kulüpleri ve finansı anında düzenleyebilir; gerçek regenleri ve 5 yıldızlı antrenörleri zahmetsizce bulabilirsiniz.
+          </p>
+          <div class="hero-actions">
+            <a id="heroDl" href="#download" class="btn btn-primary btn-os">
+              <svg class="os-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3.5h9.2v8.1H2V3.5zm10.8 0H22v8.1h-9.2V3.5zM2 12.9h9.2V21H2v-8.1zm10.8 0H22V21h-9.2v-8.1z"/></svg>
+              <span class="os-txt">
+                <span class="os-title" data-i18n="hero.dl">Windows için İndir</span>
+                <span class="os-sub" data-i18n="hero.dlSub">Windows 10/11 (64-bit) · 2.5 MB</span>
+              </span>
+            </a>
+            <a id="heroDlMac" href="https://github.com/yunusemreyilmaz93-pixel/SquadEditor/releases/latest/download/SquadEditor-macOS-arm64.zip" target="_blank" rel="noopener" class="btn btn-outline btn-os">
+              <svg class="os-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+              <span class="os-txt">
+                <span class="os-title" data-i18n="hero.dlMac">macOS için İndir</span>
+                <span class="os-sub" data-i18n="hero.dlMacSub">Apple Silicon (M1–M4) · 42.9 MB (.zip içi 111 MB)</span>
+              </span>
+            </a>
+          </div>
+          <p class="hero-note" data-i18n="hero.note">Kurulum gerektirmez, tek dosya olarak çalışır.</p>
+          <div class="hero-trust">
+            <span id="releaseInfo">v1.6.2 · FM27 27.1.1 · Açık Kaynak (MIT)</span>
+            <a id="sourceLink" href="https://github.com/yunusemreyilmaz93-pixel/SquadEditor" target="_blank" rel="noopener" data-i18n="trust.source">Kaynak Kodu (GitHub)</a>
+            <a href="https://www.virustotal.com/gui/file/217a5fb4d55264555172f043052d9cf2a77e5b57babeb599c034c746f41a4efa" target="_blank" rel="noopener">VirusTotal (SHA-256)</a>
+            <a href="#faq" data-i18n="trust.smartscreen">İlk açılışta SmartScreen uyarısı normaldir</a>
+          </div>
+        </div>
+
+        <div class="showcase" id="showcase">
+          <div class="showcase-bar">
+            <div class="slide-tabs" id="slideTabs"></div>
+          </div>
+          <div class="stage" id="stageBox">
+            <img id="slideImg" src="./assets/shot_player_overview.png" alt="Squadeditor ekran görüntüsü" />
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="showcase-foot">
+            <div class="slide-meta">
+              <span class="slide-count" id="slideCount">1 / 9</span>
+              <span id="slideCaption"></span>
+            </div>
+            <div class="slide-controls">
+              <button type="button" class="zoom-btn" id="zoomBtn">
+                <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                <span data-i18n="zoom.hint">Büyüt</span>
+              </button>
+              <button type="button" class="icon-btn" id="prevSlide" aria-label="Önceki">
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="nextSlide" aria-label="Sonraki">
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Feature Coverage -->
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-header">
+          <h2 data-i18n="feat.h">Bir editörden ve scout aracından beklediğiniz her şey.</h2>
+          <p data-i18n="feat.p">Oyuncu aramadan personel transferine, kulüp tesislerinden canlı tema geçişine kadar tüm araçlar tek çatı altında.</p>
+        </div>
+
+        <div class="feat-groups">
+          <!-- Group 1: Oyuncu & Scout -->
+          <div class="feat-group">
+            <div class="feat-group-head">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <h3 data-i18n="g1.h">Oyuncu Arama &amp; Scout</h3>
+            </div>
+            <ul class="feat-list">
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g1.f1t">Gerçek Regen (Newgen) Filtresi</strong><span data-i18n="g1.f1d">Gerçek genç oyuncularla karışmadan sadece oyunun ürettiği yeni yetenekleri listeler.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g1.f2t">Gelişmiş Oyuncu Filtresi &amp; Hazır Şablonlar</strong><span data-i18n="g1.f2d">Uyruk, bölge, mevki, rol uygunluğu, sözleşme bitişi, mevcut/potansiyel yetenek ve gizli özelliklerle (Profesyonellik, İstikrar, Önemli Maçlar, Sakatlık Eğilimi) detaylı tarama yapabilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g1.f3t">8 Eksenli Radar, Karşılaştırma &amp; Oyuncu Kartı</strong><span data-i18n="g1.f3d">İki oyuncuyu yan yana kıyaslayabilir, sağ panelden hızlı önizleme açabilir veya tek tıkla paylaşılabilir PNG oyuncu kartı oluşturabilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g1.f4t">Wonderkid Oluşturucu, Model Kişilik &amp; Tercih Edilen Hareketler</strong><span data-i18n="g1.f4d">Tekrar zar atılabilen dengeli Wonderkid üretici, tek tıkla kişilik iyileştirme ve tüm oyuncu alışkanlıklarını (Traits) düzenleme imkanı sunar.</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Group 2: Personel & Transfer -->
+          <div class="feat-group">
+            <div class="feat-group-head">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <h3 data-i18n="g2.h">Personel &amp; Transfer Yönetimi</h3>
+            </div>
+            <ul class="feat-list">
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g2.f1t">5★ Antrenör, Gözlemci &amp; Fizyoterapist Filtresi</strong><span data-i18n="g2.f1d">1–20 personel özelliklerine göre doğrudan arama yapabilir, tek tıkla "Teknik Direktörler Hariç" seçeneğiyle boştaki menajerleri gizleyebilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g2.f2t">Rol Seçerek Personel İşe Alma &amp; Taşıma</strong><span data-i18n="g2.f2d">Boştaki veya sözleşmeli personeli istediğiniz göreve (Asistan Menajer, Kaleci Antrenörü, Gözlemci, Fizyoterapist vb.) atayarak kulübe ekleyebilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g2.f3t">Hızlı Oyuncu Transferi &amp; Kiralık İşlemleri</strong><span data-i18n="g2.f3d">Bedelsiz veya bonservisli anında kulüp değişimi, serbest oyuncu imzalatma, kiralık oyuncuyu geri çağırma veya kalıcı transfer yapabilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g2.f4t">Sözleşme Maddeleri, İkinci Uyruk &amp; Diller</strong><span data-i18n="g2.f4d">Serbest kalma bedeli ve bonus maddeleri ekleyip silebilir; oyuncunun ana uyruğunu, ikinci uyruklarını, konuştuğu dilleri ve favori kulüplerini düzenleyebilirsiniz.</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Group 3: Kulüp & Kadro -->
+          <div class="feat-group">
+            <div class="feat-group-head">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+              <h3 data-i18n="g3.h">Kulüp, Kadro &amp; Finans</h3>
+            </div>
+            <ul class="feat-list">
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g3.f1t">Tek Tıkla Tüm Kadroyu Maça Hazırlama</strong><span data-i18n="g3.f1d">Sakatlıkları iyileştirebilir, cezaları kaldırabilir; kondisyon, maç formu, moral ve sözleşme memnuniyetini tüm takımda anında yükseltebilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g3.f2t">En İyi 11 &amp; Kadro Derinliği</strong><span data-i18n="g3.f2d">Seçtiğiniz dizilişe göre kulübün en güçlü ilk 11'ini ve yedek derinliğini saha görünümünde otomatik çıkarır.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g3.f3t">Finans, Tesisler &amp; Kulüp İlişkileri</strong><span data-i18n="g3.f3d">Bakiye, transfer ve maaş bütçesini düzenleyebilir; tüm tesisleri tek tıkla 20 yapabilir; rakip kulüpleri, efsaneleri ve sevilmeyen kişileri yönetebilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g3.f4t">Toplu Düzenleme, Sözleşme Uzatma &amp; Değer Sabitleme</strong><span data-i18n="g3.f4d">Birden fazla oyuncunun özelliklerini toplu değiştirebilir, tüm kadronun sözleşmesini uzatabilir veya seçtiğiniz değerlerin düşmemesi için dondurabilirsiniz.</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Group 4: Arayüz & Güvenlik -->
+          <div class="feat-group">
+            <div class="feat-group-head">
+              <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <h3 data-i18n="g4.h">Kullanım Rahatlığı &amp; Güvenlik</h3>
+            </div>
+            <ul class="feat-list">
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g4.f1t">4 Canlı Tema &amp; Logo / Yüz Paketi Desteği</strong><span data-i18n="g4.f1d">Gece, OLED Siyah, Kömür &amp; Altın ve Açık tema arasında anında geçiş yapabilirsiniz. Oyundaki logo ve yüz paketleriniz otomatik yüklenir.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g4.f2t">Hızlı Arama, Kısayollar &amp; Kısa Liste</strong><span data-i18n="g4.f2d">Oyuncu, kulüp, ülke ve liglerde anında arama yapabilir; fare tekeriyle sayıları hızla değiştirebilir; beğendiğiniz oyuncuları kısa listeye ekleyip dışa aktarabilirsiniz.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g4.f3t">Otomatik Yazma Koruması &amp; Geri Alma Geçmişi</strong><span data-i18n="g4.f3d">Her değişiklik öncesinde doğrulama yapılır, yapılan tüm işlemler geçmişe kaydedilir ve istediğiniz zaman tek tuşla geri alınabilir.</span></div>
+              </li>
+              <li>
+                <svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <div><strong data-i18n="g4.f4t">Tek Tıkla Kayıt Yedekleme &amp; Sadece İnceleme Modu</strong><span data-i18n="g4.f4d">Üst bardan tek tıkla güncel kariyer kaydınızın yedeğini alabilir; oyuna hiç dokunmadan sadece oyuncu aramak için Salt Okunur modu açabilirsiniz.</span></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Step Quick Start -->
+    <section id="howto">
+      <div class="wrap">
+        <div class="sec-header" style="margin-bottom:24px;">
+          <h2 data-i18n="how.h">Nasıl Kullanılır?</h2>
+          <p data-i18n="how.p">Dört basit adımda kariyerinize bağlanıp güvenle kullanmaya başlayabilirsiniz.</p>
+        </div>
+
+        <div class="os-tabs" role="tablist" aria-label="Platform">
+          <button type="button" class="os-tab active" data-os="win" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3.5h9.2v8.1H2V3.5zm10.8 0H22v8.1h-9.2V3.5zM2 12.9h9.2V21H2v-8.1zm10.8 0H22V21h-9.2v-8.1z"/></svg>
+            <span>Windows</span>
+          </button>
+          <button type="button" class="os-tab" data-os="mac" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+            <span>macOS (Apple Silicon)</span>
+          </button>
+        </div>
+
+        <div class="steps-panel active" id="panelWin">
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-badge">1</div>
+              <h3 data-i18n="st1.t">FM27'de kariyerinizi açın</h3>
+              <p data-i18n="st1.d">Önce Football Manager 27'yi başlatıp düzenlemek istediğiniz kariyer kaydını yükleyin.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-badge">2</div>
+              <h3 data-i18n="st2.t">Squadeditor'ı çalıştırın</h3>
+              <p data-i18n="st2.d">İndirdiğiniz dosyayı açın; program açık olan FM27'yi otomatik algılayıp saniyeler içinde bağlanır.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-badge">3</div>
+              <h3 data-i18n="st3.t">Tek tıkla yedeğinizi alın</h3>
+              <p data-i18n="st3.d">Büyük bir değişiklik yapmadan önce üst bardaki Yedek butonuna basarak kaydınızı güvenceye alın.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-badge">4</div>
+              <h3 data-i18n="st4.t">Scout yapın veya düzenleyin</h3>
+              <p data-i18n="st4.d">Yaptığınız her işlem anında oyuna yansır; vazgeçerseniz Ctrl+Z ile anında geri alabilirsiniz.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-panel" id="panelMac">
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-badge">1</div>
+              <h3 data-i18n="mst1.t">Tek seferlik bellek izni</h3>
+              <p data-i18n="mst1.d">Mac'i kapatıp güç tuşuna basılı tutarak Kurtarma moduna girin. Üst menüden İzlenceler → Terminal'i açıp şu komutu yazın ve yeniden başlatın:</p>
+              <div class="mac-cmd">
+                <code>csrutil enable --without debug</code>
+                <button type="button" class="mac-copy" id="copyCsrBtn" data-i18n="mac.copy">Kopyala</button>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-badge">2</div>
+              <h3 data-i18n="mst2.t">İlk açılış uyarısını onaylayın</h3>
+              <p data-i18n="mst2.d">İndirdiğiniz .zip'i açıp SquadEditor.app'e çift tıklayın. macOS ilk kez güvenlik uyarısı verirse şu menüden onaylayın:</p>
+              <div class="mac-path" data-i18n="mst2.path">Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</div>
+            </div>
+            <div class="step-card">
+              <div class="step-badge">3</div>
+              <h3 data-i18n="mst3.t">FM27'yi açın ve save yükleyin</h3>
+              <p data-i18n="mst3.d">Football Manager 27'yi başlatıp incelemek veya düzenlemek istediğiniz kariyer kaydınızı yükleyin.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-badge">4</div>
+              <h3 data-i18n="mst4.t">SquadEditor.app'i çalıştırın</h3>
+              <p data-i18n="mst4.d">Mac şifrenizi girerek canlı bağlantıyı onaylayın. Masaüstü penceresi doğrudan açılır; ⌘Z ile her değişikliği geri alabilirsiniz.</p>
+            </div>
+          </div>
+          <div class="mac-note" data-i18n="mac.note">
+            Bilgi: 1. ve 2. adımlar sadece ilk kurulumda bir kez yapılır. "csrutil enable --without debug" komutu yalnızca uygulama belleği okuma iznini açar; diğer tüm macOS sistem korumaları aktif kalmaya devam eder.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 Languages -->
+    <section id="languages">
+      <div class="wrap">
+        <div class="sec-header">
+          <h2 data-i18n="lang.h">12 Dil</h2>
+          <p data-i18n="lang.p">Ayarlardan dilediğiniz dili seçip kullanabilirsiniz.</p>
+        </div>
+        <div class="lang-grid" id="langGrid"></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about">
+      <div class="wrap">
+        <div class="about-card">
+          <h3 data-i18n="about.h">Hakkında</h3>
+          <p data-i18n="about.p1">
+            Squadeditor, Football Manager topluluğu için tamamen ücretsiz ve açık kaynaklı bir alternatif sunmak amacıyla geliştirildi. Karmaşık arayüzler ve ücretli duvarlar olmadan; hızlı çalışan, kayda zarar vermeyen ve gerçekten oyuncunun işini gören bir araç olmasını hedefledim.
+          </p>
+          <p data-i18n="about.p2">
+            Eklememi istediğiniz bir özellik, hoşunuza gitmeyen bir detay, öneri, şikayet veya memnuniyetiniz olursa sosyal medya hesaplarımdan ya da GitHub üzerinden bana doğrudan ulaşabilirsiniz.
+          </p>
+          <div class="about-sign">
+            <span><span data-i18n="about.by">Geliştiren</span> <strong>Yunus Emre Yılmaz</strong></span>
+            <div class="about-btns">
+              <button type="button" id="aboutFbBtn" class="btn btn-outline btn-sm">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="fb.btn">Hata / Öneri Bildir</span>
+              </button>
+              <a id="aboutGh" href="https://github.com/yunusemreyilmaz93-pixel/SquadEditor" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                <span data-i18n="about.repo">GitHub Deposu</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (Structured 2-Column Bento Cards) -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="sec-header">
+          <h2 data-i18n="faq.h">Sıkça Sorulan Sorular</h2>
+          <p data-i18n="faq.p">Güvenlik, kurulum, uyumluluk ve doğrulama hakkında bilmeniz gereken her şey.</p>
+        </div>
+        <div class="faq-grid">
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <h3 data-i18n="q1.q">Tamamen ücretsiz mi?</h3>
+            </div>
+            <ul class="faq-bullets">
+              <li data-i18n="q1.b1">MIT lisansı altında %100 ücretsiz ve açık kaynaklıdır.</li>
+              <li data-i18n="q1.b2">Lisans anahtarı, abonelik, reklam veya kilitli özellik yoktur.</li>
+              <li data-i18n="q1.b3">Tüm kaynak kodunu GitHub üzerinden dilediğiniz gibi inceleyebilirsiniz.</li>
+            </ul>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <h3 data-i18n="q2.q">Windows SmartScreen uyarısı çıkarsa ne yapmalıyım?</h3>
+            </div>
+            <ul class="faq-bullets">
+              <li data-i18n="q2.b1">Ücretli dijital imza sertifikası olmayan açık kaynaklı uygulamalarda ilk açılışta uyarı çıkması normaldir.</li>
+              <li data-i18n="q2.b2">Açmak için: Ek bilgi → Yine de çalıştır.</li>
+              <li data-i18n="q2.b3">Aşağıdaki SHA-256 özeti ve VirusTotal raporuyla dosyayı doğrulayabilirsiniz.</li>
+            </ul>
+            <div class="faq-tools">
+              <span class="faq-chip">
+                <code>SHA-256: 217A5FB4…1A4EFA</code>
+                <button type="button" class="faq-copy-btn" data-copy="217A5FB4D55264555172F043052D9CF2A77E5B57BABEB599C034C746F41A4EFA" data-i18n="mac.copy">Kopyala</button>
+              </span>
+              <a class="faq-link-pill" href="https://www.virustotal.com/gui/file/217a5fb4d55264555172f043052d9cf2a77e5b57babeb599c034c746f41a4efa" target="_blank" rel="noopener">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                <span data-i18n="q2.vt">VirusTotal Raporu</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>
+              <h3 data-i18n="q3.q">Kariyer kaydıma zarar verir mi? Dondurma nasıl çalışır?</h3>
+            </div>
+            <ul class="faq-bullets">
+              <li data-i18n="q3.b1">Oyuna DLL enjeksiyonu yapılmaz; tüm işlemler doğrulamalı bellek erişimiyle gerçekleşir.</li>
+              <li data-i18n="q3.b2">Dondurma (Freeze), hafif periyodik kontrolle seçtiğiniz değerlerin düşmesini engeller.</li>
+              <li data-i18n="q3.b3">Her değişiklik Ctrl+Z / ⌘Z ile geri alınabilir; üst bardan tek tıkla Kayıt Yedeği alınabilir.</li>
+            </ul>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+              <h3 data-i18n="q4.q">Hangi sürümle uyumlu? Yeni yama gelirse ne olur?</h3>
+            </div>
+            <ul class="faq-bullets">
+              <li data-i18n="q4.b1">Windows 10/11 (64-bit) ve macOS Apple Silicon (M1–M4) üzerinde tam destek.</li>
+              <li data-i18n="q4.b2">Steam Football Manager 27 (27.0.1 – 27.1.1) ile canlı doğrulanmıştır.</li>
+              <li data-i18n="q4.b3">Dinamik RTTI vtable taraması sayesinde tek dosyada yeni yamalara hızlıca uyum sağlar.</li>
+            </ul>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-ic"><svg class="ic" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+              <h3 data-i18n="q5.q">Genie Scout ve FMRTE'nin yerini tek başına tutuyor mu?</h3>
+            </div>
+            <ul class="faq-bullets">
+              <li data-i18n="q5.b1">Scout: Klasik FM &amp; ME Meta rol ağırlıkları, PR %, PA Zirve Önizleme, çift katmanlı radar, 5★ antrenör ve Moneyball.</li>
+              <li data-i18n="q5.b2">Editör: Canlı düzenleme, sponsorluklar, Takım Uyumu/Taktik %100, toplu işlemler ve En İyi 11 transfer önerici.</li>
+              <li data-i18n="q5.b3">İki aracın tüm özelliklerini kurulumsuz tek masaüstü uygulamasında birleştirir.</li>
+            </ul>
+          </article>
+
+          <article class="faq-card">
+            <div class="faq-card-head">
+              <span class="faq-ic"><svg class="ic" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+              <h3 data-i18n="q6.q">macOS (Apple Silicon) nasıl kurulur ve çalıştırılır?</h3>
+            </div>
+            <ul class="faq-bullets">
+              <li data-i18n="q6.b1">Tek seferlik: Mac'i Kurtarma (Recovery) modunda açın → İzlenceler → Terminal'de şu komutu çalıştırıp yeniden başlatın:</li>
+              <li data-i18n="q6.b2">İlk açılışta uyarı çıkarsa: Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç.</li>
+              <li data-i18n="q6.b3">Diğer tüm macOS sistem korumaları aktif kalır; sonraki açılışlarda doğrudan çalışır.</li>
+            </ul>
+            <div class="faq-tools">
+              <span class="faq-chip">
+                <code>csrutil enable --without debug</code>
+                <button type="button" class="faq-copy-btn" data-copy="csrutil enable --without debug" data-i18n="mac.copy">Kopyala</button>
+              </span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download CTA -->
+    <div id="download" class="dl-band">
+      <div class="wrap">
+        <div class="dl-box">
+          <div>
+            <h2 data-i18n="cta.h">Hemen indir.</h2>
+            <p data-i18n="cta.p">Windows ve macOS için kurulum gerektirmez ve tamamen ücretsiz.</p>
+            <p class="dl-meta" id="dlMeta">Sürüm v1.6.2 · FM27 27.0.1 – 27.1.1 · Windows 10/11 &amp; macOS (M1–M4) · Açık Kaynak (MIT)</p>
+          </div>
+          <div class="dl-btns">
+            <a id="bottomDl" href="#download" class="btn btn-primary btn-os">
+              <svg class="os-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3.5h9.2v8.1H2V3.5zm10.8 0H22v8.1h-9.2V3.5zM2 12.9h9.2V21H2v-8.1zm10.8 0H22V21h-9.2v-8.1z"/></svg>
+              <span class="os-txt">
+                <span class="os-title" data-i18n="hero.dl">Windows için İndir</span>
+                <span class="os-sub" data-i18n="hero.dlSub">Windows 10/11 (64-bit) · 2.5 MB</span>
+              </span>
+            </a>
+            <a id="bottomDlMac" href="https://github.com/yunusemreyilmaz93-pixel/SquadEditor/releases/latest/download/SquadEditor-macOS-arm64.zip" target="_blank" rel="noopener" class="btn btn-outline btn-os">
+              <svg class="os-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+              <span class="os-txt">
+                <span class="os-title" data-i18n="hero.dlMac">macOS için İndir</span>
+                <span class="os-sub" data-i18n="hero.dlMacSub">Apple Silicon (M1–M4) · 42.9 MB (.zip içi 111 MB)</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-top">
+        <a href="#" class="brand">
+          <img src="./assets/logo.png" alt="Squadeditor" />
+          <span>Squadeditor</span>
+        </a>
+        <div class="socials" id="socialLinks"></div>
+      </div>
+      <p class="legal" data-i18n="foot.legal">
+        Squadeditor bağımsız ve ücretsiz bir topluluk aracıdır. Sports Interactive veya SEGA ile resmi bir bağlantısı yoktur. Football Manager ilgili sahiplerinin tescilli markasıdır.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <!-- Floating Feedback Trigger + Modal -->
+  <button type="button" class="fb-fab" id="fbFab">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span data-i18n="fb.btn">Hata / Öneri Bildir</span>
+  </button>
+
+  <div class="fb-overlay" id="fbOverlay" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <form class="fb-dialog" id="fbForm" novalidate>
+      <div class="fb-head">
+        <div>
+          <h3 id="fbTitle" data-i18n="fb.title">Hata Bildir veya Öneri Gönder</h3>
+          <p data-i18n="fb.sub">Hesap gerekmez — doğrudan geliştiriciye ulaşır.</p>
+        </div>
+        <button type="button" class="icon-btn" id="fbClose" aria-label="Close">
+          <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="fb-pills" id="fbKindGroup">
+        <button type="button" class="fb-pill active" data-kind="bug">🐞 <span data-i18n="fb.bug">Hata</span></button>
+        <button type="button" class="fb-pill" data-kind="feature">💡 <span data-i18n="fb.feature">Özellik Önerisi</span></button>
+        <button type="button" class="fb-pill" data-kind="other">💬 <span data-i18n="fb.other">Yorum</span></button>
+      </div>
+      <div class="fb-pills" id="fbPlatGroup">
+        <button type="button" class="fb-pill active" data-plat="win">Windows</button>
+        <button type="button" class="fb-pill" data-plat="mac">macOS (Apple Silicon)</button>
+      </div>
+      <input type="text" class="fb-hp" id="fbHp" tabindex="-1" autocomplete="off" />
+      <textarea class="fb-field" id="fbMsg" maxlength="2000" data-i18n-ph="fb.msgPh" placeholder="Yaşadığınız sorunu, önerinizi veya düşüncenizi kısaca yazın…"></textarea>
+      <input type="text" class="fb-field" id="fbContact" maxlength="120" data-i18n-ph="fb.contactPh" placeholder="İsteğe bağlı: X (@kullanici) veya e-posta" />
+      <div class="fb-foot">
+        <span class="fb-status" id="fbStatus"></span>
+        <button type="submit" class="btn btn-primary btn-sm" id="fbSubmit" data-i18n="fb.send">Gönder</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="./i18n.js"></script>
+  <script>
+    // =========================================================================
+    // TEK NOKTA AYAR BLOĞU — Yayınlarken doğrudan .exe/.zip linkini buraya koy
+    // =========================================================================
+    const SITE_CONFIG = {
+      version: "v1.6.2",
+      downloadUrl: "https://github.com/yunusemreyilmaz93-pixel/SquadEditor/releases/latest/download/SquadEditor.exe",
+      repoUrl: "https://github.com/yunusemreyilmaz93-pixel/SquadEditor",
+      socials: [
+        { id: "x", label: "X", url: "https://x.com/basitbioyun" },
+        { id: "youtube", label: "YouTube", url: "https://youtube.com/@basitbioyun" },
+        { id: "instagram", label: "Instagram", url: "https://instagram.com/basitbioyun" },
+        { id: "github", label: "GitHub", url: "https://github.com/yunusemreyilmaz93-pixel/SquadEditor" }
+      ]
+    };
+
+    const SOCIAL_SVGS = {
+      x: `<svg class="ic" viewBox="0 0 24 24"><path d="M4 4l11.7 16h4.3L8.3 4H4z"/><path d="M4 20l6.8-6.8"/><path d="M20 4l-6.8 6.8"/></svg>`,
+      youtube: `<svg class="ic" viewBox="0 0 24 24"><path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><polygon points="10 15 15 12 10 9 10 15"/></svg>`,
+      instagram: `<svg class="ic" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+      github: `<svg class="ic" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>`
+    };
+
+    const LANGUAGES = window.SITE_LANGS || [{ code: "en", flag: "gb", name: "English", short: "EN" }];
+    const I18N = window.SITE_I18N || {};
+
+    const SLIDES = [
+      { id: "overview", srcTr: "./assets/shot_player_overview.png", srcEn: "./assets/shot_player_overview_en.png" },
+      { id: "squad", srcTr: "./assets/shot_club_squad.png", srcEn: "./assets/shot_club_squad_en.png" },
+      { id: "bestxi", srcTr: "./assets/shot_club_bestxi.png", srcEn: "./assets/shot_club_bestxi_en.png" },
+      { id: "finances", srcTr: "./assets/shot_club_finances.png", srcEn: "./assets/shot_club_finances_en.png" },
+      { id: "home", srcTr: "./assets/shot_home_db.png", srcEn: "./assets/shot_home_db_en.png" },
+      { id: "personal", srcTr: "./assets/shot_player_personal.png", srcEn: "./assets/shot_player_personal_en.png" },
+      { id: "relations", srcTr: "./assets/shot_club_relations.png", srcEn: "./assets/shot_club_relations_en.png" },
+      { id: "staffLight", srcTr: "./assets/shot_light.png", srcEn: "./assets/shot_light_en.png" },
+      { id: "multilang", srcTr: "./assets/shot_ja.png", srcEn: "./assets/shot_de.png" }
+    ];
+
+    function detectBrowserLang() {
+      const supported = new Set(LANGUAGES.map(l => l.code));
+      const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+      for (const raw of list) {
+        const code = String(raw || "").toLowerCase().split("-")[0];
+        if (supported.has(code)) return code;
+      }
+      return "en";
+    }
+
+    const savedLang = localStorage.getItem("se_lang");
+    let lang = (savedLang && I18N[savedLang]) ? savedLang : detectBrowserLang();
+    let theme = localStorage.getItem("se_site_theme") || "light";
+    let slideIdx = 0;
+    let paused = false;
+    let elapsed = 0;
+    const SLIDE_MS = 5500;
+
+    function applyTheme(next) {
+      theme = next;
+      localStorage.setItem("se_site_theme", theme);
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("themeIcon").innerHTML = theme === "dark"
+        ? `<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>`
+        : `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`;
+    }
+
+    let slideToken = 0;
+    let fadeTimer = null;
+    SLIDES.forEach(s => { new Image().src = s.srcTr; new Image().src = s.srcEn; });
+
+    function renderSlides() {
+      const dict = I18N[lang] || I18N.en;
+      const tabs = document.getElementById("slideTabs");
+      tabs.innerHTML = SLIDES.map((s, i) =>
+        `<button type="button" class="slide-tab ${i === slideIdx ? "active" : ""}" data-idx="${i}">${dict[`s${i}.t`] || I18N.en[`s${i}.t`]}</button>`
+      ).join("");
+      tabs.querySelectorAll(".slide-tab").forEach(b => b.addEventListener("click", () => goSlide(Number(b.dataset.idx))));
+      const cur = SLIDES[slideIdx];
+      const nextSrc = (lang === "tr" || (slideIdx === 8 && lang === "ja")) ? cur.srcTr : cur.srcEn;
+      const nextAlt = dict[`s${slideIdx}.c`] || I18N.en[`s${slideIdx}.c`];
+      document.getElementById("slideCount").textContent = `${slideIdx + 1} / ${SLIDES.length}`;
+      document.getElementById("slideCaption").textContent = nextAlt;
+      const img = document.getElementById("slideImg");
+      if (img.getAttribute("src") !== nextSrc) {
+        const myToken = ++slideToken;
+        if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+        img.classList.add("fading");
+        fadeTimer = setTimeout(() => {
+          if (myToken !== slideToken) return;
+          img.onload = () => { if (myToken === slideToken) img.classList.remove("fading"); };
+          img.src = nextSrc;
+          img.alt = nextAlt;
+          if (img.complete) img.classList.remove("fading");
+        }, 110);
+      }
+    }
+
+    function goSlide(idx) {
+      slideIdx = (idx + SLIDES.length) % SLIDES.length;
+      elapsed = 0;
+      document.getElementById("progressFill").style.width = "0%";
+      renderSlides();
+      const bar = document.querySelector(".showcase-bar");
+      const activeTab = document.querySelector(".slide-tab.active");
+      if (bar && activeTab && bar.scrollWidth > bar.clientWidth) {
+        const targetLeft = activeTab.offsetLeft - (bar.clientWidth - activeTab.offsetWidth) / 2;
+        bar.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+      }
+    }
+
+    // Sleek 12-Language Dropdown
+    const langDd = document.getElementById("langDd");
+    const langTrigger = document.getElementById("langTrigger");
+    const langMenu = document.getElementById("langMenu");
+    langMenu.innerHTML = LANGUAGES.map(l => `
+      <button type="button" class="lang-opt" role="option" data-lang="${l.code}">
+        <img src="./assets/flags/${l.flag}.svg" alt="${l.name}" />
+        <span>${l.name}</span>
+        <svg class="ic lang-chk" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>`).join("");
+
+    function setLangMenuOpen(open) {
+      langDd.classList.toggle("open", open);
+      langTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    langTrigger.addEventListener("click", e => {
+      e.stopPropagation();
+      setLangMenuOpen(!langDd.classList.contains("open"));
+    });
+    langMenu.querySelectorAll(".lang-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        applyLang(btn.dataset.lang, true);
+        setLangMenuOpen(false);
+      });
+    });
+    document.addEventListener("click", e => { if (!langDd.contains(e.target)) setLangMenuOpen(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setLangMenuOpen(false); });
+
+    function applyLang(next, persist) {
+      lang = I18N[next] ? next : "en";
+      if (persist) localStorage.setItem("se_lang", lang);
+      document.documentElement.lang = lang;
+      const meta = LANGUAGES.find(l => l.code === lang) || LANGUAGES[1];
+      document.getElementById("langFlag").src = `./assets/flags/${meta.flag}.svg`;
+      document.getElementById("langFlag").alt = meta.name;
+      document.getElementById("langCode").textContent = meta.short;
+      langMenu.querySelectorAll(".lang-opt").forEach(b => {
+        const on = b.dataset.lang === lang;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll("#langGrid .lang-card").forEach(c => c.classList.toggle("active", c.dataset.lang === lang));
+      const dict = I18N[lang] || I18N.en;
+      const fallback = I18N.en;
+      document.title = dict["_title"] || fallback["_title"];
+      const desc = document.querySelector('meta[name="description"]');
+      if (desc) desc.setAttribute("content", dict["_desc"] || fallback["_desc"]);
+      document.getElementById("themeToggle").title = dict["_themeTip"] || fallback["_themeTip"];
+      document.getElementById("themeToggle").setAttribute("aria-label", dict["_themeTip"] || fallback["_themeTip"]);
+      langTrigger.title = dict["_langTip"] || fallback["_langTip"];
+      document.getElementById("prevSlide").setAttribute("aria-label", dict["_prev"] || fallback["_prev"]);
+      document.getElementById("nextSlide").setAttribute("aria-label", dict["_next"] || fallback["_next"]);
+      document.getElementById("dlMeta").textContent = dict["dl.meta"] || fallback["dl.meta"];
+      document.getElementById("releaseInfo").textContent = dict["release.info"] || fallback["release.info"];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        const val = dict[k] || fallback[k];
+        if (val) el.textContent = val;
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        const k = el.getAttribute("data-i18n-ph");
+        const val = dict[k] || fallback[k];
+        if (val) el.setAttribute("placeholder", val);
+      });
+      renderSlides();
+    }
+
+    // 12 languages with official 4:3 SVG flags (clicking switches site language too)
+    document.getElementById("langGrid").innerHTML = LANGUAGES.map(l => `
+      <div class="lang-card" data-lang="${l.code}" role="button" tabindex="0">
+        <img class="flag" src="./assets/flags/${l.flag}.svg" alt="${l.name}" />
+        <strong>${l.name}</strong>
+      </div>`).join("");
+    document.querySelectorAll("#langGrid .lang-card").forEach(card => {
+      card.addEventListener("click", () => applyLang(card.dataset.lang, true));
+      card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); applyLang(card.dataset.lang, true); } });
+    });
+
+    // Links & socials
+    function trackHit(ev) {
+      try {
+        const payload = JSON.stringify({ e: ev, r: document.referrer || "", l: lang || "en" });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon("/api/hit", new Blob([payload], { type: "application/json" }));
+        } else {
+          fetch("/api/hit", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    ["navDl", "heroDl", "bottomDl"].forEach(id => {
+      const a = document.getElementById(id);
+      a.href = SITE_CONFIG.downloadUrl;
+      if (SITE_CONFIG.downloadUrl.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
+      a.addEventListener("click", () => trackHit("dl"));
+    });
+    ["heroDlMac", "bottomDlMac"].forEach(id => {
+      const a = document.getElementById(id);
+      if (a) a.addEventListener("click", () => trackHit("dl"));
+    });
+    document.getElementById("aboutGh").href = SITE_CONFIG.repoUrl;
+    document.getElementById("aboutGh").addEventListener("click", () => trackHit("gh"));
+    document.getElementById("sourceLink").href = SITE_CONFIG.repoUrl;
+    document.getElementById("sourceLink").addEventListener("click", () => trackHit("gh"));
+    document.getElementById("socialLinks").innerHTML = SITE_CONFIG.socials
+      .map(s => `<a class="social-btn" href="${s.url}" target="_blank" rel="noopener">${SOCIAL_SVGS[s.id] || ""}<span>${s.label}</span></a>`)
+      .join("");
+
+    // Lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    function openLightbox() {
+      lbImg.src = document.getElementById("slideImg").src;
+      lbImg.alt = document.getElementById("slideImg").alt;
+      lb.classList.add("open");
+      paused = true;
+    }
+    let touchStartX = 0, touchMoved = false;
+    const stageEl = document.getElementById("stageBox");
+    stageEl.addEventListener("touchstart", e => {
+      if (e.touches.length === 1) { touchStartX = e.touches[0].clientX; touchMoved = false; }
+    }, { passive: true });
+    stageEl.addEventListener("touchend", e => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 45) {
+        touchMoved = true;
+        goSlide(dx < 0 ? slideIdx + 1 : slideIdx - 1);
+      }
+    }, { passive: true });
+    stageEl.addEventListener("click", () => { if (!touchMoved) openLightbox(); touchMoved = false; });
+    document.getElementById("zoomBtn").addEventListener("click", openLightbox);
+    lb.addEventListener("click", () => { lb.classList.remove("open"); paused = false; });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && lb.classList.contains("open")) { lb.classList.remove("open"); paused = false; } });
+
+    // Controls
+    document.getElementById("themeToggle").addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+    document.getElementById("prevSlide").addEventListener("click", () => goSlide(slideIdx - 1));
+    document.getElementById("nextSlide").addEventListener("click", () => goSlide(slideIdx + 1));
+    const sc = document.getElementById("showcase");
+    sc.addEventListener("mouseenter", () => paused = true);
+    sc.addEventListener("mouseleave", () => { if (!lb.classList.contains("open")) paused = false; });
+
+    setInterval(() => {
+      if (paused) return;
+      elapsed += 100;
+      document.getElementById("progressFill").style.width = `${Math.min(100, (elapsed / SLIDE_MS) * 100)}%`;
+      if (elapsed >= SLIDE_MS) goSlide(slideIdx + 1);
+    }, 100);
+
+    applyTheme(theme);
+    applyLang(lang, false);
+    trackHit("view");
+
+    // How-To OS Switcher (auto-select macOS on Mac devices)
+    function selectHowtoOs(os) {
+      document.querySelectorAll(".os-tab").forEach(b => {
+        const on = b.dataset.os === os;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.getElementById("panelWin").classList.toggle("active", os === "win");
+      document.getElementById("panelMac").classList.toggle("active", os === "mac");
+    }
+    document.querySelectorAll(".os-tab").forEach(b => b.addEventListener("click", () => selectHowtoOs(b.dataset.os)));
+    if (/Mac|Macintosh/i.test(navigator.platform || navigator.userAgent || "")) selectHowtoOs("mac");
+
+    // Copy buttons (How-To Mac command + FAQ SHA-256 & csrutil chips)
+    function bindCopyBtn(btn, text) {
+      btn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(text).catch(() => {});
+        const dict = I18N[lang] || I18N.en;
+        btn.textContent = dict["mac.copied"] || "Copied ✓";
+        setTimeout(() => { btn.textContent = (I18N[lang] || I18N.en)["mac.copy"] || "Copy"; }, 1800);
+      });
+    }
+    const copyCsrBtn = document.getElementById("copyCsrBtn");
+    if (copyCsrBtn) bindCopyBtn(copyCsrBtn, "csrutil enable --without debug");
+    document.querySelectorAll("[data-copy]").forEach(btn => bindCopyBtn(btn, btn.getAttribute("data-copy")));
+
+    // Feedback modal
+    const fbOverlay = document.getElementById("fbOverlay");
+    const fbForm = document.getElementById("fbForm");
+    const fbMsg = document.getElementById("fbMsg");
+    const fbContact = document.getElementById("fbContact");
+    const fbStatus = document.getElementById("fbStatus");
+    const fbSubmit = document.getElementById("fbSubmit");
+    let fbKind = "bug";
+    let fbPlat = /Mac|Macintosh/i.test(navigator.platform || navigator.userAgent || "") ? "mac" : "win";
+    document.querySelectorAll("#fbPlatGroup .fb-pill").forEach(b => b.classList.toggle("active", b.dataset.plat === fbPlat));
+    document.querySelectorAll("#fbKindGroup .fb-pill").forEach(b => b.addEventListener("click", () => {
+      fbKind = b.dataset.kind;
+      document.querySelectorAll("#fbKindGroup .fb-pill").forEach(x => x.classList.toggle("active", x === b));
+    }));
+    document.querySelectorAll("#fbPlatGroup .fb-pill").forEach(b => b.addEventListener("click", () => {
+      fbPlat = b.dataset.plat;
+      document.querySelectorAll("#fbPlatGroup .fb-pill").forEach(x => x.classList.toggle("active", x === b));
+    }));
+    function openFb() {
+      fbStatus.textContent = "";
+      fbStatus.className = "fb-status";
+      fbOverlay.classList.add("open");
+      setTimeout(() => fbMsg.focus(), 40);
+    }
+    function closeFb() { fbOverlay.classList.remove("open"); }
+    document.getElementById("fbFab").addEventListener("click", openFb);
+    document.getElementById("aboutFbBtn").addEventListener("click", openFb);
+    document.getElementById("fbClose").addEventListener("click", closeFb);
+    fbOverlay.addEventListener("click", e => { if (e.target === fbOverlay) closeFb(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && fbOverlay.classList.contains("open")) closeFb(); });
+    fbForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const dict = I18N[lang] || I18N.en;
+      const msg = fbMsg.value.trim();
+      if (msg.length < 5) {
+        fbStatus.className = "fb-status err";
+        fbStatus.textContent = dict["fb.errShort"] || "Please enter at least 5 characters.";
+        return;
+      }
+      fbSubmit.disabled = true;
+      fbSubmit.textContent = dict["fb.sending"] || "Sending…";
+      fbStatus.textContent = "";
+      try {
+        const res = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source: "web",
+            kind: fbKind,
+            platform: fbPlat,
+            version: SITE_CONFIG.version,
+            lang: lang,
+            contact: fbContact.value.trim(),
+            message: msg,
+            hp: document.getElementById("fbHp").value
+          })
+        });
+        if (!res.ok) throw new Error("http_" + res.status);
+        fbStatus.className = "fb-status ok";
+        fbStatus.textContent = dict["fb.ok"] || "Thanks! Received.";
+        fbMsg.value = "";
+        fbContact.value = "";
+        setTimeout(closeFb, 1400);
+      } catch {
+        fbStatus.className = "fb-status err";
+        fbStatus.textContent = dict["fb.errFail"] || "Could not send.";
+      } finally {
+        fbSubmit.disabled = false;
+        fbSubmit.textContent = dict["fb.send"] || "Send";
+      }
+    });
+  </script>
+</body>
+</html>
