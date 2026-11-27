@@ -34,6 +34,9 @@ public sealed class SettingsWindow : Window
 	private readonly TextBlock _info;
 	private readonly ContentControl _page = new ContentControl();
 
+	// Cache des pages pour éviter de recréer les contrôles (erreur "already logical child")
+	private UIElement? _appearancePage, _unitsPage, _editingPage, _graphicsPage, _foldersPage, _aboutPage;
+
 	public SettingsWindow()
 	{
 		Title = Build.T("Ayarlar", "Settings");
@@ -113,12 +116,12 @@ public sealed class SettingsWindow : Window
 		var navBorder = new Border { Background = Build.Res("Chrome"), BorderBrush = Build.Res("StrokeSoft"), BorderThickness = new Thickness(0, 0, 1, 0), Child = nav };
 		Grid.SetRowSpan(navBorder, 2);
 		root.Children.Add(navBorder);
-		Build.NavItem(nav, Build.T("Görünüm", "Appearance"), () => _page.Content = Appearance(), isChecked: true);
-		Build.NavItem(nav, Build.T("Birimler", "Units"), () => _page.Content = Units());
-		Build.NavItem(nav, Build.T("Düzenleme", "Editing"), () => _page.Content = Editing());
-		Build.NavItem(nav, Build.T("Logo ve yüzler", "Logos & faces"), () => _page.Content = Graphics());
-		Build.NavItem(nav, Build.T("Klasörler", "Folders"), () => _page.Content = Folders());
-		Build.NavItem(nav, Build.T("Hakkında", "About"), () => _page.Content = About());
+		Build.NavItem(nav, Build.T("Görünüm", "Appearance"), () => _page.Content = _appearancePage ??= Appearance(), isChecked: true);
+		Build.NavItem(nav, Build.T("Birimler", "Units"), () => _page.Content = _unitsPage ??= Units());
+		Build.NavItem(nav, Build.T("Düzenleme", "Editing"), () => _page.Content = _editingPage ??= Editing());
+		Build.NavItem(nav, Build.T("Logo ve yüzler", "Logos & faces"), () => _page.Content = _graphicsPage ??= Graphics());
+		Build.NavItem(nav, Build.T("Klasörler", "Folders"), () => _page.Content = _foldersPage ??= Folders());
+		Build.NavItem(nav, Build.T("Hakkında", "About"), () => _page.Content = _aboutPage ??= About());
 		_page.Margin = new Thickness(28, 22, 28, 0);
 		Grid.SetColumn(_page, 1);
 		root.Children.Add(_page);
