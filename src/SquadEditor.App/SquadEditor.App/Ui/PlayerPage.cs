@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 using SquadEditor.Core.Editing;
 using SquadEditor.Core.Memory;
 using SquadEditor.Core.Layout;
@@ -489,6 +493,31 @@ public sealed class PlayerPage : UserControl, IPage
 			};
 			pngBtn.Click += (_, _) => PlayerCardExport.Export(_data, Address, Name, Uid, _nav);
 			panel.Children.Add(pngBtn);
+
+			// Export Profile button
+			var exportBtn = new Button
+			{
+				Content = Build.T("📤 Exporter", "📤 Export"),
+				ToolTip = Build.T("Exporter le profil complet du joueur (attributs, personnel, contrat, traits, positions...) en JSON", "Export full player profile (attributes, personal, contract, traits, positions...) to JSON"),
+				Padding = new Thickness(9, 4, 9, 4),
+				Margin = new Thickness(0, 0, 6, 0),
+				IsEnabled = canWrite
+			};
+			exportBtn.Click += (_, _) => ExportProfile();
+			panel.Children.Add(exportBtn);
+
+			// Import Profile button
+			var importBtn = new Button
+			{
+				Content = Build.T("📥 Importer", "📥 Import"),
+				ToolTip = Build.T("Importer un profil joueur depuis un fichier JSON (Ctrl+Z pour annuler)", "Import player profile from JSON file (Ctrl+Z to undo)"),
+				Padding = new Thickness(9, 4, 9, 4),
+				Margin = new Thickness(0, 0, 6, 0),
+				IsEnabled = canWrite
+			};
+			importBtn.Click += (_, _) => ImportProfile();
+			panel.Children.Add(importBtn);
+
 			if (Transfers.Loan(_data.Memory, Address) is { } loan)
 			{
 				string from = _data.ClubsByAddress.TryGetValue(loan.FromClub, out ClubRow? f) ? f.Name : "?";
@@ -1211,4 +1240,167 @@ public sealed class PlayerPage : UserControl, IPage
 		Grid.SetColumn(stack, column);
 		grid.Children.Add(stack);
 	}
+
+		/// <summary>Exports the current player's profile to a JSON file.</summary>
+		private void ExportProfile()
+		{
+			if (AppSettings.Current.ReadOnlyMode)
+			{
+				_nav.SetStatus(Build.T("Mode lecture seule : export impossible.", "Read-only mode: export not available."));
+				return;
+			}
+
+			var profile = new PlayerProfile
+			{
+				Version = 1,
+				ExportedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+				PlayerName = Name,
+				UniqueId = Uid,
+				Fields = new Dictionary<string, string>()
+			};
+
+			foreach (var kvp in _f)
+			{
+				if (kvp.Value.Def.IsWritable && kvp.Value.Def.Concat.Count == 0)
+				{
+					// Store the raw value as the game sees it (not the display format)
+					profile.Fields[kvp.Key] = kvp.Value.Value;
+				}
+			}
+
+			var options = new JsonSerializerOptions
+			{
+				WriteIndented = true,
+				Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+			};
+
+			var dialog = new SaveFileDialog
+			{
+				Title = Build.T("Exporter le profil du joueur", "Export Player Profile"),
+				Filter = Build.T("Fichiers JSON (*.json)|*.json|Tous les fichiers (*.*)|*.*", "JSON Files (*.json)|*.json|All Files (*.*)|*.*"),
+				FileName = $"{Name.Replace(" ", "_")}_profile.json",
+				InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
+			};
+
+			if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+			{
+				try
+				{
+					string json = JsonSerializer.Serialize(profile, options);
+					File.WriteAllText(dialog.FileName, json);
+					_nav.SetStatus(Build.F("✓ Profil de {0} exporté vers {1}", "✓ {0}'s profile exported to {1}", Name, dialog.FileName));
+				}
+				catch (Exception ex)
+				{
+					_nav.SetStatus(Build.F("Erreur à l'export : {0}", "Export error: {0}", ex.Message));
+				}
+			}
+		}
+
+		/// <summary>Imports a player profile from a JSON file and writes to memory.</summary>
+		private void ImportProfile()
+		{
+			if (AppSettings.Current.ReadOnlyMode)
+			{
+				_nav.SetStatus(Build.T("Mode lecture seule : import impossible.", "Read-only mode: import not available."));
+				return;
+			}
+
+			var dialog = new OpenFileDialog
+			{
+				Title = Build.T("Importer le profil du joueur", "Import Player Profile"),
+				Filter = Build.T("Fichiers JSON (*.json)|*.json|Tous les fichiers (*.*)|*.*", "JSON Files (*.json)|*.json|All Files (*.*)|*.*"),
+				InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
+			};
+
+			if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+			{
+				try
+				{
+					string json = File.ReadAllText(dialog.FileName);
+					var profile = JsonSerializer.Deserialize<PlayerProfile>(json);
+
+					if (profile == null || profile.Fields == null || profile.Fields.Count == 0)
+					{
+						_nav.SetStatus(Build.T("Fichier de profil invalide ou vide.", "Invalid or empty profile file."));
+						return;
+					}
+
+					// Verify it's for a compatible player (optional - could match by UID)
+					if (profile.UniqueId != 0 && profile.UniqueId != Uid)
+					{
+						var result = MessageBox.Show(
+							Build.F("Ce profil appartient à un autre joueur (UID: {0}). Voulez-vous quand même l'importer ?", "This profile belongs to another player (UID: {0}). Import anyway?", profile.UniqueId),
+							Build.T("UID différent", "Different UID"),
+							MessageBoxButton.YesNo,
+							MessageBoxImage.Warning);
+						if (result != MessageBoxResult.Yes)
+						{
+							return;
+						}
+					}
+
+					int written = 0;
+					var errors = new List<string>();
+
+					using (_data.Session.History.BeginBatch(Build.F("{0}: Import profil", "{0}: Import profile", Name)))
+					{
+						foreach (var kvp in profile.Fields)
+						{
+							if (_f.TryGetValue(kvp.Key, out EditField? field) && field.Def.IsWritable && field.Def.Concat.Count == 0)
+							{
+								try
+								{
+									_data.Session.WriteField(Address, field.Def, kvp.Value, Name);
+									written++;
+								}
+								catch (Exception ex)
+								{
+									errors.Add($"{kvp.Key}: {ex.Message}");
+								}
+							}
+						}
+					}
+
+					RefreshValues();
+					RebuildHeader();
+
+					if (errors.Count > 0)
+					{
+						_nav.SetStatus(Build.F("✓ {0} champs importés, {1} erreurs. Voir détails dans l'historique.", "✓ {0} fields imported, {1} errors. See history for details.", written, errors.Count));
+					}
+					else
+					{
+						_nav.SetStatus(Build.F("✓ Profil importé : {0} champs mis à jour. Ctrl+Z pour annuler.", "✓ Profile imported: {0} fields updated. Ctrl+Z to undo.", written));
+					}
+				}
+				catch (JsonException ex)
+				{
+					_nav.SetStatus(Build.F("Fichier JSON invalide : {0}", "Invalid JSON file: {0}", ex.Message));
+				}
+				catch (Exception ex)
+				{
+					_nav.SetStatus(Build.F("Erreur à l'import : {0}", "Import error: {0}", ex.Message));
+				}
+			}
+		}
+}
+
+/// <summary>Serializable player profile for import/export.</summary>
+internal sealed class PlayerProfile
+{
+	[JsonPropertyName("version")]
+	public int Version { get; set; }
+
+	[JsonPropertyName("exportedAt")]
+	public string ExportedAt { get; set; } = "";
+
+	[JsonPropertyName("playerName")]
+	public string PlayerName { get; set; } = "";
+
+	[JsonPropertyName("uniqueId")]
+	public uint UniqueId { get; set; }
+
+	[JsonPropertyName("fields")]
+	public Dictionary<string, string> Fields { get; set; } = new();
 }
