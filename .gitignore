@@ -9,8 +9,7 @@ dist/
 build_latest/
 # Build outputs
 publish_folder/*
-!publish_folder/rebuild_wpf.bat
-!publish_folder/git_commit_changes.bat
+!publish_folder/tools/
 !publish_folder/backup/
 *.exe
 
@@ -41,13 +40,9 @@ vtables_*.csv
 # Extra publish folders
 publish/
 publish2/
-publish_folder/backup/
 
 # Loose debug files at root
 317
 add_squadrules.py
 dump_ruleset_method.cs
-fix_worldpages.py
-# Build outputs 
-publish_folder/ 
-*.exe 
+fix_worldpages.py 
