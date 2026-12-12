@@ -7,6 +7,33 @@ dist/
 *.suo
 
 build_latest/
-# Build outputs 
-publish_folder/ 
-*.exe 
+# Build outputs
+publish_folder/*
+!publish_folder/rebuild_wpf.bat
+!publish_folder/git_commit_changes.bat
+!publish_folder/backup/
+*.exe
+
+# Debug / test artifacts (local only)
+*.binlog
+*.csv
+*.xml
+*.patch
+*Test/
+*Dumper*
+*Offsets*
+*Dumper*
+check_*.ps1
+debug_*.ps1
+dump_*.ps1
+find_*.ps1
+scan_*.ps1
+search_*.ps1
+list_*.ps1
+compile_*.bat
+*.binlog
+msbuild.binlog
+output*.xml
+full.xml
+found_*.csv
+vtables_*.csv
