@@ -671,6 +671,22 @@ public sealed class PlayerPage : UserControl, IPage
 		// Ability card with dual-layer CA/PA progress bar
 		var abilityStack = Build.Rows(Named("CA", "PA"));
 		abilityStack.Children.Add(PlayerVisuals.AbilityBar(ca, pa));
+		// Personality label under CA/PA bar
+		var personalityName = ComputePersonalityName();
+		var personalityLabel = Build.Text(personalityName, 13, Build.Res("Accent"), FontWeights.SemiBold);
+		personalityLabel.Margin = new Thickness(8, 8, 8, 0);
+		personalityLabel.HorizontalAlignment = HorizontalAlignment.Center;
+		var personalityCard = new Border
+		{
+			Background = Build.Res("Panel"),
+			BorderBrush = Build.Res("Accent"),
+			BorderThickness = new Thickness(1),
+			CornerRadius = new CornerRadius(6),
+			Padding = new Thickness(12, 8, 12, 8),
+			Margin = new Thickness(6, 8, 6, 0),
+			Child = personalityLabel
+		};
+		abilityStack.Children.Add(personalityCard);
 
 		// 8-axis Attribute Radar Polygon (with emerald Peak PA ghost overlay when PA > CA + 3)
 		byte[] raw69 = new byte[69];
@@ -696,12 +712,10 @@ public sealed class PlayerPage : UserControl, IPage
 			Build.PresetsCard(_data, "Player", () => new[] { new SquadEditor.Core.Editing.BulkTarget(Address, Name) }, () => { RefreshValues(); RebuildHeader(); if (_onOverview && _contentHost != null) _contentHost.Content = Overview(); }, _nav));
 		AddColumn(grid, 1, Build.Card(Build.T("Zihinsel", "Mental"), AttrRows(Group("Mental"))),
 			Build.Card(Build.T("Gizli", "Hidden"), Build.Rows(Group("Hidden"))));
-		// Personality name (computed from hidden attributes)
-		string personalityName = ComputePersonalityName();
 
 		AddColumn(grid, 2, Build.Card(Build.T("Fiziksel", "Physical"), AttrRows(Group("Physical"))),
 			Build.Card(Build.T("Ayaklar", "Feet"), Build.Rows(Group("Feet"))),
-			Build.Card(Build.F("Kişilik (1-20) — {0}", "Personality (1-20) — {0}", personalityName), Build.Rows(Group("Personality"))));
+			Build.Rows(Group("Personality")));
 		var col3 = new List<UIElement>
 		{
 			Build.Card(Build.T("Yetenek", "Ability"), abilityStack),
