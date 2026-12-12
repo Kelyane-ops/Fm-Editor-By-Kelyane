@@ -48,3 +48,6 @@ publish_folder/backup/
 add_squadrules.py
 dump_ruleset_method.cs
 fix_worldpages.py
+# Build outputs 
+publish_folder/ 
+*.exe 
