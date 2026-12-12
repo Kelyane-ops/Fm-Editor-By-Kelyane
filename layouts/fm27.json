@@ -25,6 +25,42 @@
       "typeName": ".?AVACTUAL_PLAYER@db@@"
     },
     {
+      "name": "GameActualPlayerVtable",
+      "scope": "module",
+      "resolve": "rttiVtable",
+      "typeName": ".?AVGAME_ACTUAL_PLAYER@@"
+    },
+    {
+      "name": "ActualPlayerAndNonPlayerVtable",
+      "scope": "module",
+      "resolve": "rttiVtable",
+      "typeName": ".?AVACTUAL_PLAYER_AND_NON_PLAYER@db@@"
+    },
+    {
+      "name": "GameVirtualPlayerVtable",
+      "scope": "module",
+      "resolve": "rttiVtable",
+      "typeName": ".?AVGAME_VIRTUAL_PLAYER@@"
+    },
+    {
+      "name": "VirtualPlayerVtable",
+      "scope": "module",
+      "resolve": "rttiVtable",
+      "typeName": ".?AVVIRTUAL_PLAYER@db@@"
+    },
+    {
+      "name": "GamePlayerVtable",
+      "scope": "module",
+      "resolve": "rttiVtable",
+      "typeName": ".?AVGAME_PLAYER@@"
+    },
+    {
+      "name": "PlayerDbVtable",
+      "scope": "module",
+      "resolve": "rttiVtable",
+      "typeName": ".?AVPLAYER@db@@"
+    },
+    {
       "name": "ClubVtable",
       "scope": "module",
       "resolve": "rttiVtable",
@@ -62,6 +98,48 @@
       "name": "Players",
       "entity": "Player",
       "anchor": "PlayerVtable",
+      "scan": true,
+      "maxCount": 2000000
+    },
+    {
+      "name": "GameActualPlayers",
+      "entity": "Player",
+      "anchor": "GameActualPlayerVtable",
+      "scan": true,
+      "maxCount": 2000000
+    },
+    {
+      "name": "ActualPlayerAndNonPlayers",
+      "entity": "Player",
+      "anchor": "ActualPlayerAndNonPlayerVtable",
+      "scan": true,
+      "maxCount": 2000000
+    },
+    {
+      "name": "GameVirtualPlayers",
+      "entity": "Player",
+      "anchor": "GameVirtualPlayerVtable",
+      "scan": true,
+      "maxCount": 2000000
+    },
+    {
+      "name": "VirtualPlayers",
+      "entity": "Player",
+      "anchor": "VirtualPlayerVtable",
+      "scan": true,
+      "maxCount": 2000000
+    },
+    {
+      "name": "GamePlayers",
+      "entity": "Player",
+      "anchor": "GamePlayerVtable",
+      "scan": true,
+      "maxCount": 2000000
+    },
+    {
+      "name": "PlayerDbPlayers",
+      "entity": "Player",
+      "anchor": "PlayerDbVtable",
       "scan": true,
       "maxCount": 2000000
     },

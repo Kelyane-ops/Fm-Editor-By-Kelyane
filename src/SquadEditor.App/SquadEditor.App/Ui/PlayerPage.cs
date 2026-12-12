@@ -696,9 +696,12 @@ public sealed class PlayerPage : UserControl, IPage
 			Build.PresetsCard(_data, "Player", () => new[] { new SquadEditor.Core.Editing.BulkTarget(Address, Name) }, () => { RefreshValues(); RebuildHeader(); if (_onOverview && _contentHost != null) _contentHost.Content = Overview(); }, _nav));
 		AddColumn(grid, 1, Build.Card(Build.T("Zihinsel", "Mental"), AttrRows(Group("Mental"))),
 			Build.Card(Build.T("Gizli", "Hidden"), Build.Rows(Group("Hidden"))));
+		// Personality name (computed from hidden attributes)
+		string personalityName = ComputePersonalityName();
+
 		AddColumn(grid, 2, Build.Card(Build.T("Fiziksel", "Physical"), AttrRows(Group("Physical"))),
 			Build.Card(Build.T("Ayaklar", "Feet"), Build.Rows(Group("Feet"))),
-			Build.Card(Build.T("Kişilik (1-20)", "Personality (1-20)"), Build.Rows(Group("Personality"))));
+			Build.Card(Build.F("Kişilik (1-20) — {0}", "Personality (1-20) — {0}", personalityName), Build.Rows(Group("Personality"))));
 		var col3 = new List<UIElement>
 		{
 			Build.Card(Build.T("Yetenek", "Ability"), abilityStack),
@@ -1384,6 +1387,37 @@ public sealed class PlayerPage : UserControl, IPage
 				}
 			}
 		}
+
+/// <summary>Computes FM personality name from 8 hidden attributes (1-20 scale).</summary>
+	private string ComputePersonalityName()
+	{
+		int Pro = _f.TryGetValue("Professionalism", out var fPro) ? fPro.Number : 10;
+		int Det = _f.TryGetValue("Determination", out var fDet) ? fDet.Number : 10;
+		int Spo = _f.TryGetValue("Sportsmanship", out var fSpo) ? fSpo.Number : 10;
+		int Tem = _f.TryGetValue("Temperament", out var fTem) ? fTem.Number : 10;
+		int Con = _f.TryGetValue("Controversy", out var fCon) ? fCon.Number : 10;
+		int Loy = _f.TryGetValue("Loyalty", out var fLoy) ? fLoy.Number : 10;
+		int Amb = _f.TryGetValue("Ambition", out var fAmb) ? fAmb.Number : 10;
+		int Pre = _f.TryGetValue("Pressure", out var fPre) ? fPre.Number : 10;
+
+		// FM personality logic (simplified from game research)
+		if (Pro >= 17 && Det >= 17 && Amb >= 15) return Build.T("Model Professional", "Model Professional");
+		if (Pro >= 15 && Det >= 15 && Amb >= 17) return Build.T("Perfectionist", "Perfectionist");
+		if (Pro >= 17 && Det >= 15 && Amb >= 13) return Build.T("Model Citizen", "Model Citizen");
+		if (Pro >= 15 && Det >= 17) return Build.T("Resolute", "Resolute");
+		if (Pro >= 17 && Det >= 13) return Build.T("Driven", "Driven");
+		if (Pro >= 15 && Det >= 13 && Amb >= 15) return Build.T("Ambitious", "Ambitious");
+		if (Pro >= 13 && Det >= 15 && Amb >= 13) return Build.T("Professional", "Professional");
+		if (Pro >= 13 && Det >= 13 && Amb >= 13) return Build.T("Fairly Professional", "Fairly Professional");
+		if (Pro >= 11 && Det >= 11) return Build.T("Spirited", "Spirited");
+		if (Pro <= 8 || Det <= 8) return Build.T("Unambitious", "Unambitious");
+		if (Tem >= 15 && Con >= 15) return Build.T("Volatile", "Volatile");
+		if (Spo <= 8 && Tem >= 13) return Build.T("Unsporting", "Unsporting");
+		if (Loy <= 8 && Amb >= 15) return Build.T("Mercenary", "Mercenary");
+		if (Pre <= 8 && Det <= 10) return Build.T("Low Pressure", "Low Pressure");
+		if (Pro >= 13 && Det >= 11) return Build.T("Fairly Professional", "Fairly Professional");
+		return Build.T("Balanced", "Balanced");
+	}
 }
 
 /// <summary>Serializable player profile for import/export.</summary>

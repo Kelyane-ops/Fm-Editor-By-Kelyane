@@ -324,7 +324,30 @@ public sealed class GameData : IDisposable
 			var clubMap = clubs.GroupBy(c => c.Address).ToDictionary(g => g.Key, g => g.First());
 
 			progress?.Report("players");
-			IReadOnlyList<ulong> playerAddresses = Session.GetCollectionItems("Players");
+			// Load all player collections and merge (actual, virtual, youth, loan, regen, etc.)
+			var allPlayerAddresses = new HashSet<ulong>();
+			string[] playerCollections = {
+				"Players",
+				"GameActualPlayers",
+				"ActualPlayerAndNonPlayers",
+				"GameVirtualPlayers",
+				"VirtualPlayers",
+				"GamePlayers",
+				"PlayerDbPlayers"
+			};
+			foreach (string col in playerCollections)
+			{
+				try
+				{
+					var addrs = Session.GetCollectionItems(col);
+					foreach (ulong a in addrs) allPlayerAddresses.Add(a);
+				}
+				catch (Exception)
+				{
+					// Collection not found or error, continue
+				}
+			}
+			var playerAddresses = allPlayerAddresses.ToList();
 			var players = new PlayerRow[playerAddresses.Count];
 			Parallel.For(0, playerAddresses.Count, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, i =>
 			{

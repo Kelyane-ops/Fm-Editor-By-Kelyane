@@ -125,9 +125,6 @@
               <TextBlock x:Name="UndoText" Text="Geri al" FontSize="12"/>
             </StackPanel>
           </Button>
-          <Button x:Name="UpdateButton" Margin="6,0,0,0" Padding="9,4" Background="{DynamicResource Green}" Foreground="White" BorderThickness="0" Click="Update_Click" Visibility="Collapsed">
-            <TextBlock x:Name="UpdateText" Text="↑ Güncelle" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
-          </Button>
           <Button x:Name="FeedbackButton" Style="{StaticResource GhostButton}" Margin="4,0,0,0" Padding="8,4" Click="Feedback_Click" ToolTip="Hata bildir veya öneri gönder">
             <TextBlock Text="💬" FontSize="14"/>
           </Button>
@@ -168,7 +165,7 @@
         <TextBlock x:Name="OverlayTitle" Text="Football Manager bekleniyor" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,8"/>
         <TextBlock x:Name="OverlayText" Text="Oyunu aç ve kaydını yükle. SquadEditor kendiliğinden bağlanır." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" TextAlignment="Center"/>
         <Button x:Name="ConnectButton" Style="{StaticResource AccentButton}" Content="Bağlan" HorizontalAlignment="Center" Margin="0,20,0,0" Padding="22,8" Click="Connect_Click" Visibility="Collapsed"/>
-        <ProgressBar x:Name="OverlayProgress" IsIndeterminate="True" Height="3" Margin="60,22,60,0" Background="{DynamicResource Panel}" Foreground="{DynamicResource Accent}" BorderThickness="0"/>
+        <ProgressBar x:Name="OverlayProgress" IsIndeterminate="False" Height="3" Margin="60,22,60,0" Background="{DynamicResource Panel}" Foreground="{DynamicResource Accent}" BorderThickness="0" Value="0" Minimum="0" Maximum="100"/>
       </StackPanel>
     </Grid>
 

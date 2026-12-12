@@ -82,8 +82,29 @@ public sealed class ClubPage : UserControl, IPage
 	{
 		var line1 = Build.Text(string.Join("  ·  ", new[] { _club.FullName, _club.Nation }.Where(s => s.Length > 0)), 13, new SolidColorBrush(Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF)));
 		line1.Margin = new Thickness(0, 4, 0, 0);
-		var line2 = Build.Text(_club.League, 14, Brushes.White, FontWeights.SemiBold);
-		line2.Margin = new Thickness(0, 6, 0, 0);
+
+		// League name as clickable button to open competition page
+		Button? leagueBtn = null;
+		if (_club.League.Length > 0)
+		{
+			leagueBtn = new Button
+			{
+				Content = _club.League,
+				FontSize = 14,
+				FontWeight = FontWeights.SemiBold,
+				Foreground = Brushes.White,
+				Background = Brushes.Transparent,
+				BorderThickness = new Thickness(0),
+				Padding = new Thickness(0),
+				Cursor = Cursors.Hand,
+				ToolTip = Build.T("Cliquez pour ouvrir la page de la ligue", "Click to open league page")
+			};
+			leagueBtn.Click += (_, _) => OpenLeague();
+			leagueBtn.Margin = new Thickness(0, 6, 0, 0);
+		}
+		var line2 = leagueBtn != null ? (UIElement)leagueBtn : Build.Text(_club.League, 14, Brushes.White, FontWeights.SemiBold);
+		if (line2 is FrameworkElement fe) fe.Margin = new Thickness(0, 6, 0, 0);
+
 		var pills = new List<UIElement>
 		{
 			Build.Pill(_club.SquadSize.ToString(), Build.T("Oyuncu", "Players")),
@@ -99,6 +120,23 @@ public sealed class ClubPage : UserControl, IPage
 			pills.Add(Build.Pill(Money.Format(budget.Number, false), Build.T("Transfer bütçesi", "Transfer budget")));
 		}
 		return Build.Header(Build.Avatar(Icon, _club.Name, 74, round: false), _club.Name, line1, line2, pills);
+	}
+
+	private void OpenLeague()
+	{
+		if (_club.League.Length == 0) return;
+		// Try exact match on Name or ShortName
+		var comp = _data.Competitions.FirstOrDefault(c =>
+			string.Equals(c.Name, _club.League, StringComparison.OrdinalIgnoreCase) ||
+			string.Equals(c.ShortName, _club.League, StringComparison.OrdinalIgnoreCase));
+		if (comp != null)
+		{
+			_nav.OpenComp(comp.Address);
+		}
+		else
+		{
+			_nav.SetStatus(Build.F("Ligue \"{0}\" non trouvée dans les compétitions.", "League \"{0}\" not found in competitions.", _club.League));
+		}
 	}
 
 	private UIElement Squad()

@@ -35,11 +35,12 @@ public partial class EditorWindow : Window, INavigator
 	private readonly DispatcherTimer _freezeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
 	private readonly DispatcherTimer _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
 	private readonly DispatcherTimer _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(3600) };
+	private readonly DispatcherTimer _overlayProgressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+	private double _animOffset = 0;
 	private GameData? _data;
 	private IPage? _current;
 	private bool _connecting;
 	private int _failedPid;
-	private UpdateInfo? _pendingUpdate;
 
 	public EditorWindow()
 	{
@@ -69,6 +70,7 @@ public partial class EditorWindow : Window, INavigator
 		_liveTimer.Tick += (_, _) => LiveRefresh();
 		_freezeTimer.Tick += (_, _) => { if (!AppSettings.Current.ReadOnlyMode) _data?.Session.Freezer.Tick(_data.Memory); };
 		_searchTimer.Tick += (_, _) => { _searchTimer.Stop(); RunSearch(); };
+		_overlayProgressTimer.Tick += (_, _) => AnimateOverlayProgress();
 		EditField.Written += (_, f) =>
 		{
 			UpdateCounts();
@@ -83,7 +85,6 @@ public partial class EditorWindow : Window, INavigator
 				TryConnect();
 				_connectTimer.Start();
 			}
-			_ = CheckForUpdatesAsync();
 		};
 		Closed += (_, _) =>
 		{
@@ -416,20 +417,28 @@ public partial class EditorWindow : Window, INavigator
 		}
 	}
 
-	private void ShowWaiting()
+private void ShowWaiting()
+		{
+			Overlay.Visibility = Visibility.Visible;
+			OverlayTitle.Text = Build.T("Football Manager bekleniyor", "Waiting for Football Manager");
+			OverlayText.Text = AppSettings.Current.AutoConnect
+				? Build.T("Oyunu aç ve kaydını yükle. SquadEditor kendiliğinden bağlanır.", "Start the game and load your save. SquadEditor connects on its own.")
+				: Build.T("Oyunu aç, kaydını yükle ve Bağlan'a bas.", "Start the game, load your save and press Connect.");
+			OverlayProgress.Visibility = Visibility.Visible;
+			OverlayProgress.Value = 0;
+			_overlayProgressTimer.Start();
+			StatusDot.Fill = Build.Res("Faint");
+			StatusText.Text = Build.T("Bağlı değil", "Not connected");
+			Counts.Text = "";
+		}
+
+	private void AnimateOverlayProgress()
 	{
-		Overlay.Visibility = Visibility.Visible;
-		OverlayTitle.Text = Build.T("Football Manager bekleniyor", "Waiting for Football Manager");
-		OverlayText.Text = AppSettings.Current.AutoConnect
-			? Build.T("Oyunu aç ve kaydını yükle. SquadEditor kendiliğinden bağlanır.", "Start the game and load your save. SquadEditor connects on its own.")
-			: Build.T("Oyunu aç, kaydını yükle ve Bağlan'a bas.", "Start the game, load your save and press Connect.");
-		OverlayProgress.Visibility = Visibility.Visible;
-		StatusDot.Fill = Build.Res("Faint");
-		StatusText.Text = Build.T("Bağlı değil", "Not connected");
-		Counts.Text = "";
+		// Simple indeterminate animation: cycle Value from 0 to 100
+		OverlayProgress.Value = (OverlayProgress.Value + 2) % 100;
 	}
 
-	// ---------------------------------------------------------------- pages and tabs
+// ---------------------------------------------------------------- pages and tabs
 
 	public void OpenPlayer(ulong address)
 	{
@@ -879,39 +888,9 @@ public partial class EditorWindow : Window, INavigator
 		SetStatus(Build.T("Ayarlar kaydedildi.", "Settings saved."));
 	}
 
-	private async Task CheckForUpdatesAsync()
-	{
-		try
-		{
-			await Task.Delay(2500).ConfigureAwait(false);
-			UpdateInfo? info = await AppUpdater.CheckAsync().ConfigureAwait(false);
-			if (info == null) return;
-			Dispatcher.Invoke(() =>
-			{
-				_pendingUpdate = info;
-				UpdateText.Text = AppUpdater.BadgeText(info);
-				UpdateButton.ToolTip = AppUpdater.BadgeTooltip(info);
-				UpdateButton.Visibility = Visibility.Visible;
-			});
-		}
-		catch
-		{
-		}
-	}
-
 	private void Feedback_Click(object sender, RoutedEventArgs e)
 	{
 		FeedbackDialog.Show(this, _data != null);
-	}
-
-	private void Update_Click(object sender, RoutedEventArgs e)
-	{
-		if (_pendingUpdate == null) return;
-		if (AppUpdater.ShowUpdateDialog(this, _pendingUpdate))
-		{
-			Close();
-			Application.Current.Shutdown();
-		}
 	}
 
 	private void DarkTitleBar()

@@ -146,7 +146,10 @@ public static class ScoutRating
 			// Flair(26), Aggression(45), Bravery(43), Determination(51) grow slower in FM
 			double factor = i is 26 or 43 or 45 or 51 ? 0.35 : 1.0;
 			int next = (int)Math.Round(cur + baseGain * factor);
-			projected[15 + i] = (byte)Math.Clamp(next, cur, 100);
+			int min = Math.Min(cur, 100);
+			int max = 100;
+			if (min > max) min = max;
+			projected[15 + i] = (byte)Math.Clamp(next, min, max);
 		}
 		return projected;
 	}
