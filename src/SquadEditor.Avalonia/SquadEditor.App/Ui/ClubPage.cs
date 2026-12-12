@@ -100,8 +100,39 @@ public sealed class ClubPage : UserControl, IPage
 	{
 		var line1 = Build.Text(string.Join("  ·  ", new[] { _club.FullName, _club.Nation }.Where(s => s.Length > 0)), 13, new SolidColorBrush(Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF)));
 		line1.Margin = new Thickness(0, 4, 0, 0);
-		var line2 = Build.Text(_club.League, 14, Brushes.White, FontWeight.SemiBold);
+
+		// League name as clickable button to open competition page
+		Button? leagueBtn = null;
+		if (_club.League.Length > 0)
+		{
+			// Try exact match on Name or ShortName (case-insensitive)
+			CompRow? comp = _data.Competitions.FirstOrDefault(c =>
+				string.Equals(c.Name, _club.League, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(c.ShortName, _club.League, StringComparison.OrdinalIgnoreCase));
+
+			if (comp != null)
+			{
+				leagueBtn = new Button
+				{
+					Content = _club.League,
+					Theme = Build.StyleOf("LinkButton"),
+					FontSize = 14,
+					FontWeight = FontWeight.SemiBold,
+					Foreground = Brushes.White,
+					Padding = new Thickness(0),
+					Background = Brushes.Transparent,
+					BorderThickness = new Thickness(0),
+					Cursor = new Cursor(StandardCursorType.Hand)
+				};
+				ToolTip.SetTip(leagueBtn, Build.T("Cliquez pour ouvrir la page de la ligue", "Click to open league page"));
+				leagueBtn.Click += (_, _) => _nav.OpenComp(comp.Address);
+			}
+		}
+		Control line2 = leagueBtn != null
+    ? leagueBtn
+    : Build.Text(_club.League, 14, Brushes.White, FontWeight.SemiBold);
 		line2.Margin = new Thickness(0, 6, 0, 0);
+
 		var pills = new List<Control>
 		{
 			Build.Pill(_club.SquadSize.ToString(), Build.T("Oyuncu", "Players")),
@@ -1207,10 +1238,6 @@ public sealed class StaffPage : UserControl, IPage
 
 	public void RefreshValues()
 	{
-		foreach (EditField f in _f.Values)
-		{
-			f.Refresh();
-		}
 	}
 
 	private Control Overview()
@@ -1528,7 +1555,7 @@ public sealed class HomePage : UserControl, IPage
 				("Pro", Build.T("Profesyonellik", "Professionalism")),
 				("Cons", Build.T("İstikrar", "Consistency")),
 				("Imp", Build.T("Önemli Maçlar", "Important Matches")),
-				("Inj", Build.T("Sakatlık Eğilimi", "Injury Proneness")),
+				("Inj", Build.T("Saklık Eğilimi", "Injury Proneness")),
 				("Det", Build.T("Kararlılık", "Determination"))
 			};
 			var active = new HashSet<string>(AppSettings.Current.ExtraColumns);
@@ -1557,22 +1584,6 @@ public sealed class HomePage : UserControl, IPage
 			Margin = new Thickness(0, 0, 6, 0)
 		};
 		ToolTip.SetTip(presetsBtn, Build.T("Tek tıkla hazır scout arama şablonlarını uygula", "Apply 1-click ready-made scout search presets"));
-		void ResetAllFilters()
-		{
-			_pos.SelectedValue = "";
-			_region.SelectedValue = "";
-			_nation.SelectedIndex = -1;
-			_nation.Text = "";
-			foreach (EditableCombo cb in new[] { _ageMin, _ageMax, _caMin, _caMax, _paMin, _maxValM })
-			{
-				cb.SelectedIndex = -1;
-				cb.Text = "";
-			}
-			_search.Text = "";
-			_freeOnly.IsChecked = _expiringOnly.IsChecked = _injuredOnly.IsChecked = _wonderkid.IsChecked = _regenOnly.IsChecked = _shortlistOnly.IsChecked = false;
-			_scoutFilter.Clear();
-			_advFilterBtn.Theme = Build.DefaultButtonStyle();
-		}
 		presetsBtn.Click += (_, _) =>
 		{
 			var menu = new ContextMenu();
@@ -1852,6 +1863,37 @@ public sealed class HomePage : UserControl, IPage
 
 	private static double? ParseDouble(EditableCombo box) => double.TryParse(box.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : null;
 
+	private void ResetAllFilters()
+	{
+		_search.Text = "";
+		_pos.SelectedValue = "";
+		_region.SelectedValue = "";
+		_nation.Text = "";
+		_ageMin.Text = "";
+		_ageMax.Text = "";
+		_caMin.Text = "";
+		_caMax.Text = "";
+		_paMin.Text = "";
+		_maxValM.Text = "";
+		_freeOnly.IsChecked = false;
+		_expiringOnly.IsChecked = false;
+		_injuredOnly.IsChecked = false;
+		_wonderkid.IsChecked = false;
+		_regenOnly.IsChecked = false;
+		_shortlistOnly.IsChecked = false;
+		_scoutFilter.Clear();
+		_staffJob.SelectedValue = "";
+		_staffCaMin.Text = "";
+		_staffPaMin.Text = "";
+		_staffFreeOnly.IsChecked = false;
+		_staffNoMgr.IsChecked = false;
+		_staffFilter.Clear();
+		_previewToggle.IsChecked = false;
+		_previewCard.IsVisible = false;
+		_activeChips.IsVisible = false;
+		_activeChips.Children.Clear();
+	}
+
 	private void Apply()
 	{
 		_filterBar.IsVisible = _mode == "players";
@@ -2093,10 +2135,8 @@ public sealed class HomePage : UserControl, IPage
 				FontFamily = Build.Font("UiFont")
 			};
 			WindowHelper.ApplyChrome(dlg);
-			var dock = new DockPanel { Margin = new Thickness(14) };
 			var sBox = new TextBox { Height = 30, Margin = new Thickness(0, 0, 0, 8) };
 			ToolTip.SetTip(sBox, Build.T("Oyuncu adı yaz…", "Type player name…"));
-			DockPanel.SetDock(sBox, Dock.Top);
 			var lBox = new ListBox
 			{
 				Background = Build.Res("Panel"),
@@ -2127,9 +2167,12 @@ public sealed class HomePage : UserControl, IPage
 				}
 			};
 			RefreshList();
-			dock.Children.Add(sBox);
-			dock.Children.Add(lBox);
-			dlg.Content = dock;
+			dlg.Content = new StackPanel
+			{
+				Margin = new Thickness(14),
+				Children = { sBox, lBox }
+			};
+			dlg.Loaded += (_, _) => sBox.Focus();
 			Window? mainOwner = ClubPage.OwnerOf(this);
 			if (mainOwner is { IsVisible: true }) _ = dlg.ShowDialog(mainOwner);
 			else dlg.Show();
@@ -2170,7 +2213,7 @@ public sealed class HomePage : UserControl, IPage
 		await using var fs = await file.OpenWriteAsync();
 		await using var sw = new StreamWriter(fs, Encoding.UTF8);
 		foreach (string line in lines) await sw.WriteLineAsync(line);
-		_nav.SetStatus(Build.F("✓ {0:N0} oyuncu dışa aktarıldı: {1}", "✓ Exported {0:N0} players to {1}", _lastPlayers.Count, file.Name));
+		_nav.SetStatus(Build.F("✓ {0} oyuncu dışa aktarıldı: {1}", "✓ Exported {0} players to {1}", _lastPlayers.Count, file.Name));
 	}
 
 	private async System.Threading.Tasks.Task SaveCurrentPresetAsync()

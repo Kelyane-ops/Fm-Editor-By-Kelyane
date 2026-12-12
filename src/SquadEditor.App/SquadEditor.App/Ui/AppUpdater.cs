@@ -53,61 +53,9 @@ public static class AppUpdater
 
 	public static async Task<UpdateInfo?> CheckAsync(CancellationToken ct = default)
 	{
-		try
-		{
-			using var req = new HttpRequestMessage(HttpMethod.Get, LatestReleaseApi);
-			using HttpResponseMessage resp = await Http.SendAsync(req, HttpCompletionOption.ResponseContentRead, ct).ConfigureAwait(false);
-			if (!resp.IsSuccessStatusCode) return null;
-
-			await using Stream stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-			using JsonDocument doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
-			JsonElement root = doc.RootElement;
-
-			string tag = root.TryGetProperty("tag_name", out JsonElement tagEl) ? (tagEl.GetString() ?? "") : "";
-			Version? remoteVer = ParseTagVersion(tag);
-			if (remoteVer == null || remoteVer <= CurrentVersion) return null;
-
-			string body = root.TryGetProperty("body", out JsonElement bodyEl) ? (bodyEl.GetString() ?? "") : "";
-			string pageUrl = root.TryGetProperty("html_url", out JsonElement urlEl)
-				? (urlEl.GetString() ?? "https://github.com/yunusemreyilmaz93-pixel/SquadEditor/releases/latest")
-				: "https://github.com/yunusemreyilmaz93-pixel/SquadEditor/releases/latest";
-
-			string assetName = "";
-			string downloadUrl = "";
-			long assetSize = 0;
-
-			if (root.TryGetProperty("assets", out JsonElement assets) && assets.ValueKind == JsonValueKind.Array)
-			{
-				foreach (JsonElement a in assets.EnumerateArray())
-				{
-					string name = a.TryGetProperty("name", out JsonElement nEl) ? (nEl.GetString() ?? "") : "";
-					string dl = a.TryGetProperty("browser_download_url", out JsonElement dEl) ? (dEl.GetString() ?? "") : "";
-					long size = a.TryGetProperty("size", out JsonElement sEl) && sEl.TryGetInt64(out long sv) ? sv : 0;
-					if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(dl) && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-					{
-						assetName = name;
-						downloadUrl = dl;
-						assetSize = size;
-						break;
-					}
-				}
-			}
-
-			if (string.IsNullOrEmpty(downloadUrl)) return null;
-
-			return new UpdateInfo(
-				TagName: tag.StartsWith('v') || tag.StartsWith('V') ? tag : "v" + remoteVer,
-				Version: remoteVer,
-				ReleaseNotes: body.Trim(),
-				AssetName: assetName,
-				DownloadUrl: downloadUrl,
-				AssetSize: assetSize,
-				ReleasePageUrl: pageUrl);
-		}
-		catch
-		{
-			return null;
-		}
+		// Désactivé : plus de vérification de mise à jour automatique
+		await Task.CompletedTask;
+		return null;
 	}
 
 	private static async Task<bool> DownloadAndApplyWindowsAsync(UpdateInfo info, IProgress<(double Ratio, long Done, long Total)>? progress, CancellationToken ct)

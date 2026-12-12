@@ -7,3 +7,6 @@ dist/
 *.suo
 
 build_latest/
+# Build outputs 
+publish_folder/ 
+*.exe 
