@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using SquadEditor.Core.Editing;
@@ -83,27 +84,37 @@ public sealed class ClubPage : UserControl, IPage
 		var line1 = Build.Text(string.Join("  ·  ", new[] { _club.FullName, _club.Nation }.Where(s => s.Length > 0)), 13, new SolidColorBrush(Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF)));
 		line1.Margin = new Thickness(0, 4, 0, 0);
 
-		// League name as clickable button to open competition page
-		Button? leagueBtn = null;
+		// League name as clickable text (matches line1 style)
+		UIElement line2;
 		if (_club.League.Length > 0)
 		{
-			leagueBtn = new Button
+			var line1Color = new SolidColorBrush(Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF)); // same as line1
+			var tb = new TextBlock
 			{
-				Content = _club.League,
 				FontSize = 14,
 				FontWeight = FontWeights.SemiBold,
-				Foreground = Brushes.White,
-				Background = Brushes.Transparent,
-				BorderThickness = new Thickness(0),
-				Padding = new Thickness(0),
+				Foreground = line1Color,
+				Margin = new Thickness(0, 6, 0, 0),
 				Cursor = Cursors.Hand,
 				ToolTip = Build.T("Cliquez pour ouvrir la page de la ligue", "Click to open league page")
 			};
-			leagueBtn.Click += (_, _) => OpenLeague();
-			leagueBtn.Margin = new Thickness(0, 6, 0, 0);
+			var hyperlink = new Hyperlink(new Run(_club.League))
+			{
+				Foreground = line1Color,
+				TextDecorations = null
+			};
+			hyperlink.Click += (_, _) => OpenLeague();
+			tb.Inlines.Add(hyperlink);
+			// Hover effect
+			tb.MouseEnter += (_, _) => hyperlink.TextDecorations = TextDecorations.Underline;
+			tb.MouseLeave += (_, _) => hyperlink.TextDecorations = null;
+			line2 = tb;
 		}
-		var line2 = leagueBtn != null ? (UIElement)leagueBtn : Build.Text(_club.League, 14, Brushes.White, FontWeights.SemiBold);
-		if (line2 is FrameworkElement fe) fe.Margin = new Thickness(0, 6, 0, 0);
+		else
+		{
+			line2 = Build.Text(_club.League, 14, new SolidColorBrush(Color.FromArgb(0xD0, 0xFF, 0xFF, 0xFF)), FontWeights.SemiBold);
+			if (line2 is FrameworkElement fe2) fe2.Margin = new Thickness(0, 6, 0, 0);
+		}
 
 		var pills = new List<UIElement>
 		{

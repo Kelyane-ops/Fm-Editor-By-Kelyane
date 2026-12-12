@@ -130,8 +130,28 @@ public partial class EditorWindow : Window, INavigator
 			{
 				continue;
 			}
-			_ = ConnectAsync(layout, process.Id);
+			_ = ConnectAsyncSafe(layout, process.Id);
 			return;
+		}
+	}
+
+	private async Task ConnectAsyncSafe(GameLayout layout, int pid)
+	{
+		try
+		{
+			await ConnectAsync(layout, pid);
+		}
+		catch (Exception ex)
+		{
+			Dispatcher.Invoke(() =>
+			{
+				_failedPid = pid;
+				OverlayTitle.Text = Build.T("Oyun kaydına bağlanılamadı", "Could not connect to save");
+				OverlayText.Text = Build.T("Erreur lors de la connexion : ", "Connection error: ") + ex.Message;
+				ConnectButton.Content = Build.T("Tekrar dene", "Retry");
+				ConnectButton.Visibility = Visibility.Visible;
+				OverlayProgress.Visibility = Visibility.Collapsed;
+			});
 		}
 	}
 
