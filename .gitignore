@@ -37,3 +37,14 @@ output*.xml
 full.xml
 found_*.csv
 vtables_*.csv
+
+# Extra publish folders
+publish/
+publish2/
+publish_folder/backup/
+
+# Loose debug files at root
+317
+add_squadrules.py
+dump_ruleset_method.cs
+fix_worldpages.py
